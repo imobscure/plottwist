@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PlotTwist AI — Party Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-dvh flex flex-col items-center justify-center p-4 font-sans">
+
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl">
+    
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-5">
+      <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
+        PlotTwist AI
+      </h1>
+      <button onclick="toggleSettings()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300">
+        ⚙️ API Key
+      </button>
+    </div>
+
+    <!-- Collapsible API Settings -->
+    <div id="settingsBox" class="hidden mb-5 p-3.5 bg-slate-950 rounded-2xl border border-slate-800 text-sm fade-in">
+      <label class="block text-slate-400 text-xs mb-1">Gemini API Key (Saved only on this phone)</label>
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm mb-2 focus:outline-none focus:border-cyan-400" />
+      <div class="flex items-center justify-between">
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="demoModeToggle" type="checkbox" class="accent-fuchsia-500" />
+          Offline Demo Mode (No Key)
+        </label>
+        <button onclick="saveSettings()" class="bg-cyan-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">Save</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: LOBBY -->
+    <div id="screen-lobby" class="fade-in">
+      <p class="text-slate-400 text-sm mb-4">Pass the phone around. Everyone adds one chaotic ingredient. AI blends it into one image—guess who wrote what!</p>
+      
+      <div id="playerInputs" class="space-y-2.5 mb-4">
+        <input type="text" placeholder="Player 1 Name" value="Prakhar" class="player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
+        <input type="text" placeholder="Player 2 Name" value="Player 2" class="player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
+        <input type="text" placeholder="Player 3 Name" value="Player 3" class="player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
+      </div>
+
+      <div class="flex gap-2 mb-5">
+        <button onclick="addPlayerField()" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold">+ Add Player</button>
+        <button onclick="removePlayerField()" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold text-slate-400">- Remove</button>
+      </div>
+
+      <button onclick="startGame()" class="w-full bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-slate-950 font-extrabold py-3.5 rounded-2xl text-base shadow-lg active:scale-95 transition">
+        Start Round 🚀
+      </button>
+    </div>
+
+    <!-- SCREEN 2: PASS PHONE HANDOFF -->
+    <div id="screen-handoff" class="hidden text-center py-8 fade-in">
+      <div class="text-4xl mb-3">📱</div>
+      <p class="text-slate-400 text-sm uppercase tracking-wider mb-1">Pass the phone to</p>
+      <h2 id="handoffName" class="text-3xl font-black text-cyan-400 mb-6">Player</h2>
+      <p class="text-xs text-slate-500 mb-6">Make sure nobody else is peeking!</p>
+      <button onclick="showPromptScreen()" class="w-full bg-cyan-400 text-slate-950 font-extrabold py-3.5 rounded-2xl text-base active:scale-95 transition">
+        I'm Ready 👀
+      </button>
+    </div>
+
+    <!-- SCREEN 3: PROMPT INPUT -->
+    <div id="screen-prompt" class="hidden fade-in">
+      <div class="flex justify-between items-center mb-3">
+        <span id="promptPlayerName" class="text-sm font-bold text-fuchsia-400">Player</span>
+        <span id="timerBadge" class="bg-slate-800 text-cyan-400 font-mono font-bold px-3 py-1 rounded-full text-sm">30s</span>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
+        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Your Secret Role</p>
+        <h3 id="roleTitle" class="text-lg font-bold text-white mb-1">The Main Character</h3>
+        <p id="roleHint" class="text-xs text-slate-400">e.g., A depressed penguin in a tuxedo</p>
+      </div>
+
+      <textarea id="promptText" rows="3" placeholder="Type your weird idea here..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-sm mb-4 focus:outline-none focus:border-fuchsia-500"></textarea>
+
+      <button onclick="submitPrompt()" class="w-full bg-fuchsia-500 text-white font-bold py-3.5 rounded-2xl active:scale-95 transition">
+        Lock It In 🔒
+      </button>
+    </div>
+
+    <!-- SCREEN 4: COOKING / LOADING -->
+    <div id="screen-loading" class="hidden text-center py-12 fade-in">
+      <div class="w-12 h-12 border-4 border-fuchsia-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <h2 class="text-xl font-bold mb-1">AI is cooking...</h2>
+      <p id="loadingStatus" class="text-xs text-slate-400">Blending your terrible ideas into art...</p>
+    </div>
+
+    <!-- SCREEN 5: REVEAL & VOTE -->
+    <div id="screen-reveal" class="hidden fade-in">
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 mb-4 aspect-square">
+        <img id="generatedImage" src="" alt="AI Mashup" class="w-full h-full object-cover" />
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span id="qCounter">Question 1 of 3</span>
+          <span class="text-cyan-400">Group Vote</span>
+        </div>
+        <h3 id="questionText" class="text-base font-bold leading-snug">Who added the...?</h3>
+      </div>
+
+      <div id="revealAnswerBox" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3.5 mb-4 text-center fade-in">
+        <p class="text-xs text-emerald-300">It was written by</p>
+        <p id="correctPlayerName" class="text-xl font-black text-emerald-400 mb-2">Player</p>
+        <p class="text-xs text-slate-300 mb-2">Tap everyone who guessed right (+100 pts):</p>
+        <div id="scorerButtons" class="flex flex-wrap gap-2 justify-center"></div>
+      </div>
+
+      <button id="revealBtn" onclick="revealAnswer()" class="w-full bg-cyan-400 text-slate-950 font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
+        Reveal Who Wrote It 🎭
+      </button>
+      <button id="nextQBtn" onclick="nextQuestion()" class="hidden w-full bg-fuchsia-500 text-white font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
+        Next Question ➡️
+      </button>
+    </div>
+
+    <!-- SCREEN 6: SCOREBOARD -->
+    <div id="screen-scores" class="hidden fade-in">
+      <h2 class="text-2xl font-black text-center mb-4">🏆 Round Results</h2>
+      <div id="leaderboard" class="space-y-2 mb-5"></div>
+      <div class="flex gap-2">
+        <a id="downloadImgBtn" download="plottwist-ai.jpg" href="#" target="_blank" class="flex-1 text-center bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-sm font-bold">
+          💾 Save Art
+        </a>
+        <button onclick="resetToLobby()" class="flex-1 bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-slate-950 py-3 rounded-xl text-sm font-extrabold">
+          Play Again 🔄
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const ROLES = [
+      { title: "The Main Character", hint: "e.g., A dramatic pigeon wearing sunglasses" },
+      { title: "The Location", hint: "e.g., Inside a crowded Mumbai local train" },
+      { title: "The Chaotic Action", hint: "e.g., Aggressively frying samosas" },
+      { title: "The Weird Object", hint: "e.g., Holding a glowing lightsaber" },
+      { title: "The Art Style / Vibe", hint: "e.g., 1980s Bollywood movie poster" },
+      { title: "The Plot Twist", hint: "e.g., Aliens watching from the background" }
+    ];
+
+    let state = {
+      players: [],
+      scores: {},
+      submissions: [],
+      currentPlayerIdx: 0,
+      timer: null,
+      questions: [],
+      currentQIdx: 0,
+      imageUrl: ""
+    };
+
+    // Load saved settings
+    window.onload = () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+      document.getElementById("demoModeToggle").checked = localStorage.getItem("demo_mode") === "true";
+    };
+
+    function toggleSettings() {
+      document.getElementById("settingsBox").classList.toggle("hidden");
+    }
+
+    function saveSettings() {
+      localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem("demo_mode", document.getElementById("demoModeToggle").checked);
+      toggleSettings();
+    }
+
+    function showScreen(id) {
+      ["lobby", "handoff", "prompt", "loading", "reveal", "scores"].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add("hidden");
+      });
+      document.getElementById(`screen-${id}`).classList.remove("hidden");
+    }
+
+    function addPlayerField() {
+      const container = document.getElementById("playerInputs");
+      if (container.children.length >= 6) return;
+      const idx = container.children.length + 1;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `Player ${idx} Name`;
+      input.value = `Player ${idx}`;
+      input.className = "player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500";
+      container.appendChild(input);
+    }
+
+    function removePlayerField() {
+      const container = document.getElementById("playerInputs");
+      if (container.children.length > 3) container.removeChild(container.lastChild);
+    }
+
+    function startGame() {
+      const inputs = [...document.querySelectorAll(".player-name")].map(i => i.value.trim()).filter(Boolean);
+      if (inputs.length < 3) return alert("Add at least 3 players!");
+
+      const apiKey = localStorage.getItem("gemini_api_key");
+      const demoMode = localStorage.getItem("demo_mode") === "true";
+      if (!apiKey && !demoMode) {
+        toggleSettings();
+        return alert("Paste your free Gemini API key or enable Offline Demo Mode first!");
+      }
+
+      state.players = inputs;
+      inputs.forEach(p => { if (!(p in state.scores)) state.scores[p] = 0; });
+      state.submissions = [];
+      state.currentPlayerIdx = 0;
+      showHandoff();
+    }
+
+    function showHandoff() {
+      document.getElementById("handoffName").innerText = state.players[state.currentPlayerIdx];
+      showScreen("handoff");
+    }
+
+    function showPromptScreen() {
+      const player = state.players[state.currentPlayerIdx];
+      const role = ROLES[state.currentPlayerIdx % ROLES.length];
+      document.getElementById("promptPlayerName").innerText = player;
+      document.getElementById("roleTitle").innerText = role.title;
+      document.getElementById("roleHint").innerText = role.hint;
+      document.getElementById("promptText").value = "";
+      showScreen("prompt");
+
+      let timeLeft = 30;
+      document.getElementById("timerBadge").innerText = `${timeLeft}s`;
+      clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timerBadge").innerText = `${timeLeft}s`;
+        if (timeLeft <= 0) submitPrompt();
+      }, 1000);
+    }
+
+    function submitPrompt() {
+      clearInterval(state.timer);
+      const text = document.getElementById("promptText").value.trim() || "something completely random";
+      const role = ROLES[state.currentPlayerIdx % ROLES.length].title;
+      state.submissions.push({ player: state.players[state.currentPlayerIdx], role, text });
+
+      state.currentPlayerIdx++;
+      if (state.currentPlayerIdx < state.players.length) {
+        showHandoff();
+      } else {
+        generateGameRound();
+      }
+    }
+
+    async function generateGameRound() {
+      showScreen("loading");
+      const demoMode = localStorage.getItem("demo_mode") === "true";
+      const apiKey = localStorage.getItem("gemini_api_key");
+
+      try {
+        let data;
+        if (demoMode) {
+          document.getElementById("loadingStatus").innerText = "Running Offline Demo Mode...";
+          const combined = state.submissions.map(s => s.text).join(", ");
+          data = {
+            image_prompt: `Funny cinematic illustration of ${combined}, vibrant colors, highly detailed`,
+            questions: state.submissions.slice(0, 3).map(s => ({
+              question_text: `Who contributed "${s.text}" (${s.role}) to this masterpiece?`,
+              correct_player: s.player
+            }))
+          };
+        } else {
+          document.getElementById("loadingStatus").innerText = "Merging prompts with Gemini...";
+          const systemPrompt = `You are a party game master. Combine ALL player inputs into ONE vivid, funny, cohesive image generation prompt (under 40 words, no text inside image). Then generate 3 trivia questions asking which player added a specific visual detail.
+Inputs: ${JSON.stringify(state.submissions)}
+Return ONLY valid JSON:
+{"image_prompt": "...", "questions": [{"question_text": "Who added the ...?", "correct_player": "ExactPlayerName"}]}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: systemPrompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          const json = await res.json();
+          if (json.error) throw new Error(json.error.message);
+          data = JSON.parse(json.candidates[0].content.parts[0].text);
+        }
+
+        document.getElementById("loadingStatus").innerText = "Painting the AI mashup...";
+        const seed = Math.floor(Math.random() * 100000);
+        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(data.image_prompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+        
+        // Preload image
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = imgUrl;
+        });
+
+        state.imageUrl = imgUrl;
+        state.questions = data.questions;
+        state.currentQIdx = 0;
+
+        document.getElementById("generatedImage").src = imgUrl;
+        document.getElementById("downloadImgBtn").href = imgUrl;
+        renderQuestion();
+        showScreen("reveal");
+      } catch (err) {
+        alert("Oops! " + err.message);
+        showScreen("lobby");
+      }
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentQIdx];
+      document.getElementById("qCounter").innerText = `Question ${state.currentQIdx + 1} of ${state.questions.length}`;
+      document.getElementById("questionText").innerText = q.question_text;
+      document.getElementById("revealAnswerBox").classList.add("hidden");
+      document.getElementById("revealBtn").classList.remove("hidden");
+      document.getElementById("nextQBtn").classList.add("hidden");
+    }
+
+    function revealAnswer() {
+      const q = state.questions[state.currentQIdx];
+      document.getElementById("correctPlayerName").innerText = q.correct_player;
+      
+      const box = document.getElementById("scorerButtons");
+      box.innerHTML = "";
+      state.players.forEach(p => {
+        if (p === q.correct_player) return;
+        const btn = document.createElement("button");
+        btn.innerText = p;
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 border border-slate-700 transition";
+        btn.onclick = () => {
+          const active = btn.classList.toggle("bg-emerald-500");
+          btn.classList.toggle("text-slate-950", active);
+          state.scores[p] += active ? 100 : -100;
+        };
+        box.appendChild(btn);
+      });
+
+      document.getElementById("revealAnswerBox").classList.remove("hidden");
+      document.getElementById("revealBtn").classList.add("hidden");
+      document.getElementById("nextQBtn").classList.remove("hidden");
+      document.getElementById("nextQBtn").innerText = state.currentQIdx < state.questions.length - 1 ? "Next Question ➡️" : "See Scores 🏆";
+    }
+
+    function nextQuestion() {
+      state.currentQIdx++;
+      if (state.currentQIdx < state.questions.length) {
+        renderQuestion();
+      } else {
+        showScores();
+      }
+    }
+
+    function showScores() {
+      const sorted = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
+      document.getElementById("leaderboard").innerHTML = sorted.map(([name, pts], i) => `
+        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 px-4 py-3 rounded-2xl">
+          <span class="font-bold">${i === 0 ? "👑 " : ""}${name}</span>
+          <span class="text-cyan-400 font-mono font-bold">${pts} pts</span>
+        </div>
+      `).join("");
+      showScreen("scores");
+    }
+
+    function resetToLobby() {
+      showScreen("lobby");
+    }
+  </script>
+</body>
+</html>

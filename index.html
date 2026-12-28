@@ -27,7 +27,7 @@
 
     <!-- Collapsible API Settings -->
     <div id="settingsBox" class="hidden mb-5 p-3.5 bg-slate-950 rounded-2xl border border-slate-800 text-sm fade-in">
-      <label class="block text-slate-400 text-xs mb-1">Gemini API Key (Saved only on this phone)</label>
+      <label class="block text-slate-400 text-xs mb-1">Gemini API Key (Saved only on this device)</label>
       <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm mb-2 focus:outline-none focus:border-cyan-400" />
       <div class="flex items-center justify-between">
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -42,16 +42,20 @@
     <div id="screen-lobby" class="fade-in">
       <p class="text-slate-400 text-sm mb-4">Pass the phone around. Everyone adds one chaotic ingredient. AI blends it into one image—guess who wrote what!</p>
       
-      <div id="playerInputs" class="space-y-2.5 mb-4">
-        <input type="text" placeholder="Player 1 Name" value="Prakhar" class="player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
-        <input type="text" placeholder="Player 2 Name" value="Player 2" class="player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
-        <input type="text" placeholder="Player 3 Name" value="Player 3" class="player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
-      </div>
+      <div id="playerInputs" class="space-y-2.5 mb-3"></div>
 
-      <div class="flex gap-2 mb-5">
-        <button onclick="addPlayerField()" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold">+ Add Player</button>
-        <button onclick="removePlayerField()" class="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold text-slate-400">- Remove</button>
-      </div>
+      <button onclick="addPlayerField()" class="w-full bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold mb-4">
+        + Add Player (2–6 Players)
+      </button>
+
+      <!-- Optional Saboteur Mode Toggle -->
+      <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl p-3.5 mb-5 cursor-pointer">
+        <div>
+          <p class="text-sm font-bold text-amber-400">🕵️ Secret Saboteur Mode</p>
+          <p class="text-xs text-slate-400">Optional (3+ players). 1 player secretly ruins the theme.</p>
+        </div>
+        <input id="saboteurToggle" type="checkbox" class="w-5 h-5 accent-amber-400" />
+      </label>
 
       <button onclick="startGame()" class="w-full bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-slate-950 font-extrabold py-3.5 rounded-2xl text-base shadow-lg active:scale-95 transition">
         Start Round 🚀
@@ -76,13 +80,16 @@
         <span id="timerBadge" class="bg-slate-800 text-cyan-400 font-mono font-bold px-3 py-1 rounded-full text-sm">30s</span>
       </div>
 
+      <!-- Theme / Saboteur Banner (Only shown if Saboteur Mode is ON) -->
+      <div id="themeBanner" class="hidden rounded-2xl p-3 mb-3 text-xs border"></div>
+
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
         <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Your Secret Role</p>
         <h3 id="roleTitle" class="text-lg font-bold text-white mb-1">The Main Character</h3>
         <p id="roleHint" class="text-xs text-slate-400">e.g., A depressed penguin in a tuxedo</p>
       </div>
 
-      <textarea id="promptText" rows="3" placeholder="Type your weird idea here..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-sm mb-4 focus:outline-none focus:border-fuchsia-500"></textarea>
+      <textarea id="promptText" rows="3" placeholder="Type your idea here..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-sm mb-4 focus:outline-none focus:border-fuchsia-500"></textarea>
 
       <button onclick="submitPrompt()" class="w-full bg-fuchsia-500 text-white font-bold py-3.5 rounded-2xl active:scale-95 transition">
         Lock It In 🔒
@@ -102,23 +109,26 @@
         <img id="generatedImage" src="" alt="AI Mashup" class="w-full h-full object-cover" />
       </div>
 
-      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
+      <div id="questionCard" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
         <div class="flex justify-between text-xs text-slate-400 mb-1">
           <span id="qCounter">Question 1 of 3</span>
-          <span class="text-cyan-400">Group Vote</span>
+          <span id="qBadge" class="text-cyan-400">Group Vote</span>
         </div>
         <h3 id="questionText" class="text-base font-bold leading-snug">Who added the...?</h3>
       </div>
 
       <div id="revealAnswerBox" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3.5 mb-4 text-center fade-in">
-        <p class="text-xs text-emerald-300">It was written by</p>
+        <p id="revealLabel" class="text-xs text-emerald-300">It was written by</p>
         <p id="correctPlayerName" class="text-xl font-black text-emerald-400 mb-2">Player</p>
-        <p class="text-xs text-slate-300 mb-2">Tap everyone who guessed right (+100 pts):</p>
+        <p id="scorerHint" class="text-xs text-slate-300 mb-2">Tap everyone who guessed right (+100 pts):</p>
         <div id="scorerButtons" class="flex flex-wrap gap-2 justify-center"></div>
+        <button id="saboteurWinBtn" onclick="toggleSaboteurWin()" class="hidden mt-3 w-full py-2 rounded-xl text-xs font-bold bg-slate-800 border border-amber-500/50 text-amber-400 transition">
+          🕵️ Saboteur Fooled Everyone! (+200 pts)
+        </button>
       </div>
 
       <button id="revealBtn" onclick="revealAnswer()" class="w-full bg-cyan-400 text-slate-950 font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
-        Reveal Who Wrote It 🎭
+        Reveal Answer 🎭
       </button>
       <button id="nextQBtn" onclick="nextQuestion()" class="hidden w-full bg-fuchsia-500 text-white font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
         Next Question ➡️
@@ -144,11 +154,20 @@
   <script>
     const ROLES = [
       { title: "The Main Character", hint: "e.g., A dramatic pigeon wearing sunglasses" },
-      { title: "The Location", hint: "e.g., Inside a crowded Mumbai local train" },
+      { title: "The Location", hint: "e.g., Inside a crowded local train" },
       { title: "The Chaotic Action", hint: "e.g., Aggressively frying samosas" },
       { title: "The Weird Object", hint: "e.g., Holding a glowing lightsaber" },
-      { title: "The Art Style / Vibe", hint: "e.g., 1980s Bollywood movie poster" },
+      { title: "The Art Style / Vibe", hint: "e.g., 1980s retro movie poster" },
       { title: "The Plot Twist", hint: "e.g., Aliens watching from the background" }
+    ];
+
+    const THEMES = [
+      "A peaceful royal wedding",
+      "A quiet sunlit library",
+      "A luxury tropical beach picnic",
+      "A serious corporate boardroom meeting",
+      "A cozy mountain coffee shop",
+      "A formal red-carpet awards night"
     ];
 
     let state = {
@@ -159,13 +178,20 @@
       timer: null,
       questions: [],
       currentQIdx: 0,
-      imageUrl: ""
+      imageUrl: "",
+      saboteurMode: false,
+      saboteurIdx: -1,
+      roundTheme: "",
+      saboteurWon: false
     };
 
-    // Load saved settings
     window.onload = () => {
       document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
       document.getElementById("demoModeToggle").checked = localStorage.getItem("demo_mode") === "true";
+      // Initialize 3 generic players
+      addPlayerField("Player 1");
+      addPlayerField("Player 2");
+      addPlayerField("Player 3");
     };
 
     function toggleSettings() {
@@ -185,26 +211,36 @@
       document.getElementById(`screen-${id}`).classList.remove("hidden");
     }
 
-    function addPlayerField() {
+    function addPlayerField(defaultVal = "") {
       const container = document.getElementById("playerInputs");
-      if (container.children.length >= 6) return;
+      if (container.children.length >= 6) return alert("Maximum 6 players!");
       const idx = container.children.length + 1;
-      const input = document.createElement("input");
-      input.type = "text";
-      input.placeholder = `Player ${idx} Name`;
-      input.value = `Player ${idx}`;
-      input.className = "player-name w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500";
-      container.appendChild(input);
+
+      const row = document.createElement("div");
+      row.className = "flex gap-2 items-center";
+      row.innerHTML = `
+        <input type="text" placeholder="Player ${idx} Name" value="${defaultVal || `Player ${idx}`}" class="player-name flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
+        <button type="button" onclick="removeThisPlayer(this)" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white w-11 h-11 rounded-xl font-bold text-sm transition flex items-center justify-center">✕</button>
+      `;
+      container.appendChild(row);
     }
 
-    function removePlayerField() {
+    function removeThisPlayer(btn) {
       const container = document.getElementById("playerInputs");
-      if (container.children.length > 3) container.removeChild(container.lastChild);
+      if (container.children.length <= 2) {
+        return alert("At least 2 players are required!");
+      }
+      btn.parentElement.remove();
     }
 
     function startGame() {
       const inputs = [...document.querySelectorAll(".player-name")].map(i => i.value.trim()).filter(Boolean);
-      if (inputs.length < 3) return alert("Add at least 3 players!");
+      if (inputs.length < 2) return alert("Enter at least 2 player names!");
+
+      const saboteurMode = document.getElementById("saboteurToggle").checked;
+      if (saboteurMode && inputs.length < 3) {
+        return alert("Secret Saboteur Mode needs at least 3 players! Turn it off or add another player.");
+      }
 
       const apiKey = localStorage.getItem("gemini_api_key");
       const demoMode = localStorage.getItem("demo_mode") === "true";
@@ -217,6 +253,9 @@
       inputs.forEach(p => { if (!(p in state.scores)) state.scores[p] = 0; });
       state.submissions = [];
       state.currentPlayerIdx = 0;
+      state.saboteurMode = saboteurMode;
+      state.saboteurIdx = saboteurMode ? Math.floor(Math.random() * inputs.length) : -1;
+      state.roundTheme = saboteurMode ? THEMES[Math.floor(Math.random() * THEMES.length)] : "";
       showHandoff();
     }
 
@@ -227,10 +266,31 @@
 
     function showPromptScreen() {
       const player = state.players[state.currentPlayerIdx];
+      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
       const role = ROLES[state.currentPlayerIdx % ROLES.length];
+
       document.getElementById("promptPlayerName").innerText = player;
-      document.getElementById("roleTitle").innerText = role.title;
-      document.getElementById("roleHint").innerText = role.hint;
+      const banner = document.getElementById("themeBanner");
+
+      if (state.saboteurMode) {
+        banner.classList.remove("hidden");
+        if (isSaboteur) {
+          banner.className = "rounded-2xl p-3 mb-3 text-xs border bg-amber-950/60 border-amber-500/50 text-amber-200";
+          banner.innerHTML = `<p class="font-extrabold text-amber-400 mb-0.5">🕵️ YOU ARE THE SECRET SABOTEUR!</p>Everyone else's theme is <b>"${state.roundTheme}"</b>. Sneak a bizarre disaster into the scene without making it obvious it was you!`;
+          document.getElementById("roleTitle").innerText = "Your Sabotage Twist";
+          document.getElementById("roleHint").innerText = "e.g., A giant T-Rex crashing through the ceiling";
+        } else {
+          banner.className = "rounded-2xl p-3 mb-3 text-xs border bg-cyan-950/40 border-cyan-500/30 text-cyan-200";
+          banner.innerHTML = `<p class="font-bold text-cyan-400">🎨 Round Theme: ${state.roundTheme}</p>Keep your prompt fitting this theme!`;
+          document.getElementById("roleTitle").innerText = role.title;
+          document.getElementById("roleHint").innerText = role.hint;
+        }
+      } else {
+        banner.classList.add("hidden");
+        document.getElementById("roleTitle").innerText = role.title;
+        document.getElementById("roleHint").innerText = role.hint;
+      }
+
       document.getElementById("promptText").value = "";
       showScreen("prompt");
 
@@ -247,8 +307,10 @@
     function submitPrompt() {
       clearInterval(state.timer);
       const text = document.getElementById("promptText").value.trim() || "something completely random";
-      const role = ROLES[state.currentPlayerIdx % ROLES.length].title;
-      state.submissions.push({ player: state.players[state.currentPlayerIdx], role, text });
+      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
+      const role = isSaboteur ? "Secret Sabotage" : ROLES[state.currentPlayerIdx % ROLES.length].title;
+
+      state.submissions.push({ player: state.players[state.currentPlayerIdx], role, text, isSaboteur });
 
       state.currentPlayerIdx++;
       if (state.currentPlayerIdx < state.players.length) {
@@ -262,22 +324,29 @@
       showScreen("loading");
       const demoMode = localStorage.getItem("demo_mode") === "true";
       const apiKey = localStorage.getItem("gemini_api_key");
+      const numQuestions = state.saboteurMode ? Math.min(2, state.players.length - 1) : Math.min(3, state.players.length);
 
       try {
         let data;
         if (demoMode) {
           document.getElementById("loadingStatus").innerText = "Running Offline Demo Mode...";
           const combined = state.submissions.map(s => s.text).join(", ");
+          const themePrefix = state.saboteurMode ? `${state.roundTheme} featuring ` : "";
+          const normalSubs = state.submissions.filter(s => !s.isSaboteur);
           data = {
-            image_prompt: `Funny cinematic illustration of ${combined}, vibrant colors, highly detailed`,
-            questions: state.submissions.slice(0, 3).map(s => ({
-              question_text: `Who contributed "${s.text}" (${s.role}) to this masterpiece?`,
-              correct_player: s.player
+            image_prompt: `Funny cinematic illustration of ${themePrefix}${combined}, vibrant colors, highly detailed`,
+            questions: normalSubs.slice(0, numQuestions).map(s => ({
+              question_text: `Who contributed "${s.text}" (${s.role}) to this scene?`,
+              correct_player: s.player,
+              isSaboteurQ: false
             }))
           };
         } else {
           document.getElementById("loadingStatus").innerText = "Merging prompts with Gemini...";
-          const systemPrompt = `You are a party game master. Combine ALL player inputs into ONE vivid, funny, cohesive image generation prompt (under 40 words, no text inside image). Then generate 3 trivia questions asking which player added a specific visual detail.
+          const themeNote = state.saboteurMode ? `The base theme is "${state.roundTheme}", but one player is a Secret Saboteur trying to ruin it.` : "";
+          const systemPrompt = `You are a party game master. ${themeNote}
+Combine ALL player inputs into ONE vivid, funny, cohesive image generation prompt (under 40 words, no text inside image).
+Then generate ${numQuestions} trivia questions asking which player added a specific visual detail (do NOT ask about the Secret Sabotage input if there is one).
 Inputs: ${JSON.stringify(state.submissions)}
 Return ONLY valid JSON:
 {"image_prompt": "...", "questions": [{"question_text": "Who added the ...?", "correct_player": "ExactPlayerName"}]}`;
@@ -295,11 +364,19 @@ Return ONLY valid JSON:
           data = JSON.parse(json.candidates[0].content.parts[0].text);
         }
 
+        if (state.saboteurMode) {
+          const saboteurSub = state.submissions.find(s => s.isSaboteur);
+          data.questions.push({
+            question_text: `🕵️ FINAL VOTE: Who was the Secret Saboteur who ruined "${state.roundTheme}"?`,
+            correct_player: saboteurSub.player,
+            isSaboteurQ: true
+          });
+        }
+
         document.getElementById("loadingStatus").innerText = "Painting the AI mashup...";
         const seed = Math.floor(Math.random() * 100000);
         const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(data.image_prompt)}?width=768&height=768&nologo=true&seed=${seed}`;
-        
-        // Preload image
+
         await new Promise((resolve, reject) => {
           const img = new Image();
           img.onload = resolve;
@@ -324,7 +401,10 @@ Return ONLY valid JSON:
     function renderQuestion() {
       const q = state.questions[state.currentQIdx];
       document.getElementById("qCounter").innerText = `Question ${state.currentQIdx + 1} of ${state.questions.length}`;
+      document.getElementById("qBadge").innerText = q.isSaboteurQ ? "🕵️ Saboteur Vote" : "Group Vote";
+      document.getElementById("qBadge").className = q.isSaboteurQ ? "text-amber-400 font-bold" : "text-cyan-400";
       document.getElementById("questionText").innerText = q.question_text;
+
       document.getElementById("revealAnswerBox").classList.add("hidden");
       document.getElementById("revealBtn").classList.remove("hidden");
       document.getElementById("nextQBtn").classList.add("hidden");
@@ -332,8 +412,16 @@ Return ONLY valid JSON:
 
     function revealAnswer() {
       const q = state.questions[state.currentQIdx];
+      state.saboteurWon = false;
+
+      document.getElementById("revealLabel").innerText = q.isSaboteurQ ? "🕵️ The Secret Saboteur was" : "It was written by";
       document.getElementById("correctPlayerName").innerText = q.correct_player;
-      
+
+      const sabWinBtn = document.getElementById("saboteurWinBtn");
+      sabWinBtn.classList.toggle("hidden", !q.isSaboteurQ);
+      sabWinBtn.classList.remove("bg-amber-400", "text-slate-950");
+      sabWinBtn.classList.add("bg-slate-800", "text-amber-400");
+
       const box = document.getElementById("scorerButtons");
       box.innerHTML = "";
       state.players.forEach(p => {
@@ -353,6 +441,17 @@ Return ONLY valid JSON:
       document.getElementById("revealBtn").classList.add("hidden");
       document.getElementById("nextQBtn").classList.remove("hidden");
       document.getElementById("nextQBtn").innerText = state.currentQIdx < state.questions.length - 1 ? "Next Question ➡️" : "See Scores 🏆";
+    }
+
+    function toggleSaboteurWin() {
+      const q = state.questions[state.currentQIdx];
+      const btn = document.getElementById("saboteurWinBtn");
+      state.saboteurWon = !state.saboteurWon;
+      state.scores[q.correct_player] += state.saboteurWon ? 200 : -200;
+      btn.classList.toggle("bg-amber-400", state.saboteurWon);
+      btn.classList.toggle("text-slate-950", state.saboteurWon);
+      btn.classList.toggle("bg-slate-800", !state.saboteurWon);
+      btn.classList.toggle("text-amber-400", !state.saboteurWon);
     }
 
     function nextQuestion() {

@@ -3,477 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>PlotTwist AI — A Social Deduction Game</title>
+  <title>PlotTwist AI — Party Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            paper: "#F8F7F2",
-            surface: "#FFFFFF",
-            sage: "#E7EFE6",
-            "sage-deep": "#D4E2D2",
-            ink: "#1D322E",
-            "ink-hover": "#152522",
-            "ink-muted": "#56635F",
-            "ink-subtle": "#78837F",
-            clay: "#C57359",
-            "clay-soft": "#F3DCD3",
-            "clay-dark": "#974B34",
-            rule: "#E3E0D6"
+            cream: "#FFFDF2",
+            ink: "#111111",
+            lime: "#C8FF00",
+            coral: "#FF5C77",
+            cobalt: "#3B6BFF",
+            mango: "#FFD60A",
+            mint: "#7CF7B4",
+            lavender: "#D9B8FF"
           },
           fontFamily: {
-            serif: ['"Newsreader"', "Georgia", "serif"],
-            sans: ['"Inter"', "system-ui", "sans-serif"],
-            mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"]
+            display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
+            sans: ['"Space Grotesk"', "system-ui", "sans-serif"],
+            mono: ['"JetBrains Mono"', "ui-monospace", "monospace"]
           }
         }
       }
     };
   </script>
   <style>
+    :root {
+      --ink: #111111;
+      --cream: #FFFDF2;
+    }
     body {
-      background-color: #F8F7F2;
-      color: #1D322E;
+      background-color: var(--cream);
+      background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
       -webkit-tap-highlight-color: transparent;
-      scroll-behavior: smooth;
     }
-    .fade-in { animation: fadeIn 0.3s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .brutal {
+      border: 3px solid #111111;
+      box-shadow: 5px 5px 0 #111111;
     }
-    .arch-card {
-      border-radius: 999px 999px 14px 14px;
+    .brutal-lg {
+      border: 3px solid #111111;
+      box-shadow: 7px 7px 0 #111111;
     }
-    .editorial-ring {
-      background:
-        radial-gradient(circle at center, transparent 58%, rgba(212, 226, 210, 0.55) 58.5%, rgba(212, 226, 210, 0.55) 59.3%, transparent 59.8%);
+    .brutal-sm {
+      border: 2.5px solid #111111;
+      box-shadow: 3px 3px 0 #111111;
     }
-    .soft-pulse {
-      animation: softPulse 2.2s ease-in-out infinite;
+    .brutal-btn {
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0 #111111;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
     }
-    @keyframes softPulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.7; }
-      50% { transform: scale(1.06); opacity: 1; }
+    .brutal-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 #111111;
     }
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #111111;
+    }
+    .brutal-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .tape {
+      background: rgba(255, 240, 140, 0.88);
+      border: 2px solid #111111;
+      box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.25);
+    }
+    .stamp {
+      border: 3px solid #111111;
+      transform: rotate(-6deg);
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .pop-in {
+      animation: popIn 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-1.5deg) scale(1); }
+      50% { transform: rotate(1.5deg) scale(1.03); }
+    }
+    .wobble { animation: wobble 1.8s ease-in-out infinite; }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .pulse-urgent { animation: pulseUrgent 0.45s ease-in-out infinite; }
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-dvh font-sans text-ink antialiased selection:bg-clay-soft selection:text-ink">
+<body class="min-h-dvh font-sans text-ink antialiased overflow-x-hidden">
+  <canvas id="confettiCanvas"></canvas>
 
-  <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 sm:py-10">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-16">
 
-    <!-- Compact Persistent Header -->
-    <header class="flex items-center justify-between gap-4 pb-5">
-      <button onclick="confirmReturnToLobby()" class="text-left group focus:outline-none">
-        <span class="font-serif text-xl sm:text-2xl tracking-tight text-ink">
-          PlotTwist <span class="italic text-clay">AI</span>
+    <!-- PERSISTENT ARCADE HEADER -->
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <button type="button" onclick="confirmReturnToLobby()" class="flex items-center gap-2 focus:outline-none group">
+        <span class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-none text-ink group-hover:-rotate-1 transition">
+          PlotTwist
+        </span>
+        <span class="brutal-sm bg-coral text-white font-mono text-[11px] font-bold px-2 py-0.5 rounded-md -rotate-3">
+          AI
         </span>
       </button>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Step pills (visible during active rounds) -->
-        <div id="topProgress" class="hidden sm:flex items-center gap-1.5 mr-2">
-          <span id="dot-1" class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink transition">01</span>
-          <span id="dot-2" class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink transition">02</span>
-          <span id="dot-3" class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink transition">03</span>
-        </div>
-
-        <button onclick="toggleSettings()" class="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-full border border-rule bg-surface/80 hover:border-ink/40 text-ink-muted hover:text-ink transition">
-          API Keys
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleHowTo()" class="brutal-btn bg-white text-ink font-mono text-[11px] font-bold px-3 py-2 rounded-xl hidden sm:inline-flex items-center gap-1.5">
+          RULES ?
+        </button>
+        <button type="button" onclick="toggleSettings()" class="brutal-btn bg-mango text-ink font-mono text-[11px] font-bold px-3 py-2 rounded-xl inline-flex items-center gap-1.5">
+          <span id="keyStatusDot" class="w-2.5 h-2.5 rounded-full bg-coral border border-ink"></span>
+          <span>API KEYS</span>
         </button>
       </div>
     </header>
 
-    <!-- Inline Editorial Notice Banner -->
-    <div id="noticeBox" class="hidden mb-6 px-4 py-3 rounded-lg border text-sm flex items-start justify-between gap-3 fade-in">
-      <span id="noticeText"></span>
-      <button onclick="hideNotice()" class="font-mono text-xs opacity-70 hover:opacity-100 shrink-0">✕</button>
+    <!-- INLINE NOTICE BANNER -->
+    <div id="noticeBar" class="hidden brutal-sm rounded-xl px-4 py-3 mb-5 text-sm font-semibold flex items-start justify-between gap-3 pop-in">
+      <span id="noticeMsg"></span>
+      <button type="button" onclick="hideNotice()" class="font-mono font-bold text-xs px-1.5 py-0.5 rounded border-2 border-ink bg-white shrink-0">✕</button>
     </div>
 
-    <!-- Collapsible API Settings Drawer -->
-    <section id="settingsBox" class="hidden mb-8 bg-surface border border-rule rounded-xl p-5 sm:p-6 fade-in">
-      <div class="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-rule">
-        <div>
-          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-subtle mb-1">Local Configuration</p>
-          <h2 class="font-serif text-2xl text-ink">Connection keys<span class="text-clay">.</span></h2>
-          <p class="text-xs text-ink-muted mt-1">Stored solely in this browser’s local storage. Avoid entering secret keys on shared devices.</p>
+    <!-- QUICK RULES DRAWER -->
+    <section id="howToDrawer" class="hidden brutal rounded-2xl bg-lavender/45 p-5 mb-6 pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-extrabold text-xl">How this chaos works</h2>
+        <button type="button" onclick="toggleHowTo()" class="brutal-sm bg-white px-2.5 py-1 rounded-lg font-mono text-xs font-bold">✕</button>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-3 text-sm font-medium">
+        <div class="bg-white border-2 border-ink rounded-xl p-3">
+          <span class="inline-block bg-lime border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded mb-1.5">01 WRITE</span>
+          <p>Pass the phone. Everyone answers a weird prompt tied to one room vibe (some even roast a friend).</p>
         </div>
-        <button onclick="toggleSettings()" class="font-mono text-xs text-ink-subtle hover:text-ink px-2 py-1">Close ✕</button>
+        <div class="bg-white border-2 border-ink rounded-xl p-3">
+          <span class="inline-block bg-mango border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded mb-1.5">02 BLUFF</span>
+          <p>In Undercover mode, 1 player gets a <b>slightly wrong</b> vibe. Spot the odd clue & grill them for 15s.</p>
+        </div>
+        <div class="bg-white border-2 border-ink rounded-xl p-3">
+          <span class="inline-block bg-coral text-white border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded mb-1.5">03 MATCH</span>
+          <p>Pin each shuffled clue to a friend, reveal the truth, crown the MVP of Chaos, and save the meme card.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- API SETTINGS DRAWER -->
+    <section id="settingsDrawer" class="hidden brutal-lg rounded-2xl bg-white p-5 sm:p-6 mb-6 pop-in">
+      <div class="flex items-start justify-between gap-3 pb-4 mb-4 border-b-[3px] border-ink">
+        <div>
+          <span class="inline-block bg-cobalt text-white border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded mb-1.5">LOCAL ONLY</span>
+          <h2 class="font-display font-extrabold text-2xl leading-tight">Power up your keys</h2>
+          <p class="text-xs font-medium text-ink/70 mt-1">Saved only in this browser. Don't leave secret keys on someone else's phone.</p>
+        </div>
+        <button type="button" onclick="toggleSettings()" class="brutal-sm bg-cream px-2.5 py-1 rounded-lg font-mono text-xs font-bold shrink-0">✕</button>
       </div>
 
       <div class="grid sm:grid-cols-2 gap-4 mb-4">
         <div>
-          <label for="apiKeyInput" class="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle mb-1.5">
-            Gemini API Key <span class="normal-case tracking-normal text-ink-muted">(Text & trivia)</span>
+          <label for="apiKeyInput" class="block font-mono text-[11px] font-bold uppercase mb-1.5">
+            Gemini API Key <span class="text-ink/55 font-medium normal-case">(vibes, sparks, merge, roasts)</span>
           </label>
-          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="w-full bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-ink" />
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="w-full bg-cream border-[3px] border-ink rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono focus:outline-none focus:bg-lime/25" />
         </div>
-
         <div>
-          <label for="pollinationsKeyInput" class="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle mb-1.5">
-            Pollinations Secret Key <span class="normal-case tracking-normal text-ink-muted">(Images)</span>
+          <label for="pollinationsKeyInput" class="block font-mono text-[11px] font-bold uppercase mb-1.5">
+            Pollinations Secret Key <span class="text-ink/55 font-medium normal-case">(sk_... images)</span>
           </label>
-          <input id="pollinationsKeyInput" type="password" autocomplete="off" placeholder="sk_..." class="w-full bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-ink" />
+          <input id="pollinationsKeyInput" type="password" autocomplete="off" placeholder="sk_..." class="w-full bg-cream border-[3px] border-ink rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono focus:outline-none focus:bg-lavender/30" />
         </div>
       </div>
 
-      <div class="grid sm:grid-cols-2 gap-4 items-center pt-1">
+      <div class="grid sm:grid-cols-[1fr_auto] gap-4 items-end">
         <div>
-          <label for="pollModelSelect" class="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle mb-1.5">
-            Pollinations Image Model
-          </label>
-          <select id="pollModelSelect" class="w-full bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink focus:outline-none focus:border-ink">
-            <option value="flux">flux — Higher scene detail</option>
-            <option value="zimage">zimage — Z-Image Turbo (stretches credit)</option>
+          <label for="pollModelSelect" class="block font-mono text-[11px] font-bold uppercase mb-1.5">Pollinations Image Model</label>
+          <select id="pollModelSelect" class="w-full bg-cream border-[3px] border-ink rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold focus:outline-none">
+            <option value="flux">flux — Sharpest multi-subject detail</option>
+            <option value="zimage">zimage — Z-Image Turbo (stretches free credit)</option>
           </select>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 sm:pt-6">
-          <label class="flex items-center gap-2.5 text-sm text-ink-muted cursor-pointer select-none">
-            <input id="demoModeToggle" type="checkbox" class="w-4 h-4 accent-ink rounded" />
-            Offline demo mode
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 text-xs font-bold bg-cream border-[2.5px] border-ink rounded-xl px-3 py-2.5 cursor-pointer select-none">
+            <input id="demoModeToggle" type="checkbox" class="w-4 h-4 accent-coral" />
+            Offline Demo
           </label>
-
-          <button onclick="saveSettings()" class="bg-ink hover:bg-ink-hover text-white text-sm font-medium px-5 py-2.5 rounded-md transition">
-            Save settings →
+          <button type="button" onclick="saveSettings()" class="brutal-btn bg-lime text-ink font-display font-extrabold text-sm px-5 py-2.5 rounded-xl">
+            SAVE KEYS ✓
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SCREEN 1: EDITORIAL LOBBY & HERO           -->
-    <!-- ========================================== -->
-    <main id="screen-lobby" class="fade-in">
-
-      <!-- Hero Band (mirrors Claim Atlas calm editorial structure) -->
-      <section class="grid md:grid-cols-[1.25fr_0.85fr] gap-10 md:gap-8 items-center pt-4 sm:pt-8 pb-10 sm:pb-14">
-        <div>
-          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-5">
-            A Playful Way to Bluff &amp; Reveal
-          </p>
-          <h1 class="font-serif text-[3.1rem] leading-[1.02] sm:text-[4.25rem] tracking-[-0.02em] text-ink mb-6">
-            Every frame has<br />
-            <span class="italic text-clay">a twist.</span>
-          </h1>
-          <p class="text-base sm:text-[1.05rem] leading-relaxed text-ink-muted max-w-md mb-8">
-            Pass the phone around, slip in one unexpected clue, and let AI weave every idea into a single picture. Discuss out loud and vote on who wrote what.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-5">
-            <button onclick="scrollToDesk()" class="bg-ink hover:bg-ink-hover text-white text-sm font-medium px-6 py-3.5 rounded-md transition inline-flex items-center gap-3 active:scale-[0.99]">
-              <span>Open the desk</span>
-              <span class="font-mono text-xs opacity-80">↘</span>
-            </button>
-            <button onclick="toggleSettings()" class="text-sm font-medium text-ink hover:text-clay transition inline-flex items-center gap-1.5">
-              <span>Configure keys</span>
-              <span>→</span>
-            </button>
+    <!-- ================================================ -->
+    <!-- SCREEN 1: LOBBY                                  -->
+    <!-- ================================================ -->
+    <main id="screen-lobby" class="pop-in">
+      <!-- Punchy Compact Hero Strip -->
+      <section class="brutal-lg rounded-3xl bg-cobalt text-white p-5 sm:p-7 mb-6 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+          <div>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="bg-lime text-ink border-2 border-ink font-mono text-[10px] font-bold px-2.5 py-1 rounded-full -rotate-1">PASS &amp; PLAY</span>
+              <span class="bg-mango text-ink border-2 border-ink font-mono text-[10px] font-bold px-2.5 py-1 rounded-full rotate-1">2–6 FRIENDS</span>
+              <span class="bg-coral text-white border-2 border-ink font-mono text-[10px] font-bold px-2.5 py-1 rounded-full -rotate-1">GEMINI POWERED</span>
+            </div>
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl leading-[1.02] tracking-tight mb-2">
+              Bluff, mash up,<br /><span class="text-lime">bust your friends.</span>
+            </h1>
+            <p class="text-sm sm:text-base font-medium text-white/90 max-w-xl">
+              Drop weird clues on a shared vibe. AI paints the evidence, roasts the room, and dares everyone to figure out who lied.
+            </p>
           </div>
-          <p class="font-sans text-xs text-ink-subtle mt-5">
-            Built for friend groups, quick demos, and loud guesses.
-          </p>
-        </div>
-
-        <!-- Right Arched Emblem -->
-        <div class="hidden md:flex flex-col items-center justify-center relative py-4">
-          <div class="w-72 h-72 rounded-full border border-rule/80 flex items-center justify-center relative editorial-ring">
-            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-subtle absolute -top-3 right-0 bg-paper px-2">
-              The Round Map / 001
-            </span>
-            <div class="w-48 pt-10 pb-6 px-6 bg-sage border border-sage-deep arch-card text-center shadow-[0_8px_24px_-16px_rgba(29,50,46,0.22)]">
-              <p class="font-serif text-[1.45rem] text-ink leading-snug mb-5">“The scene”</p>
-              <div class="w-full h-px bg-ink/10 mb-5"></div>
-              <div class="flex items-center justify-center gap-2 mb-4">
-                <span class="w-8 h-8 rounded-full bg-sage-deep/90 text-ink font-mono text-[11px] flex items-center justify-center">01</span>
-                <span class="w-8 h-8 rounded-full bg-clay-soft text-clay-dark font-mono text-[11px] flex items-center justify-center font-medium">02</span>
-                <span class="w-8 h-8 rounded-full bg-sage-deep/90 text-ink font-mono text-[11px] flex items-center justify-center">03</span>
-              </div>
-              <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-subtle">
-                Write → Blend → Guess
-              </p>
+          <div class="hidden md:flex flex-col items-center justify-center shrink-0">
+            <div class="brutal bg-cream text-ink rounded-2xl p-3 rotate-3 w-40 text-center">
+              <div class="tape w-14 h-4 -mt-5 mx-auto mb-2 -rotate-2"></div>
+              <div class="bg-mango border-2 border-ink rounded-lg py-3 text-4xl mb-2">🕵️</div>
+              <p class="font-mono text-[10px] font-bold uppercase tracking-wider">EXHIBIT #01</p>
+              <p class="font-display font-extrabold text-sm leading-tight">WHO WROTE THIS?</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Subtle Horizontal Rule -->
-      <div class="border-t border-rule pt-8 sm:pt-10" id="gameDesk">
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-2">
-              Your Pass-and-Play Workspace
-            </p>
-            <h2 class="font-serif text-3xl sm:text-[2.3rem] leading-tight text-ink">
-              The game desk<span class="text-clay">.</span>
-            </h2>
+      <!-- Main Lobby Workspace Grid -->
+      <div class="grid md:grid-cols-[1.05fr_1.15fr] gap-5 items-start">
+
+        <!-- LEFT: SQUAD -->
+        <section class="brutal rounded-2xl bg-white p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-lime border-2 border-ink font-mono text-xs font-bold px-2 py-0.5 rounded-md">01</span>
+              <h2 class="font-display font-extrabold text-xl">The Squad</h2>
+            </div>
+            <span id="seatCounter" class="font-mono text-[11px] font-bold bg-cream border-2 border-ink px-2 py-0.5 rounded-full">3 / 6</span>
           </div>
 
-          <span id="deskPrivacyPill" class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle border border-rule bg-surface/60 px-3.5 py-1.5 rounded-full">
-            Pass &amp; Play · Local Keys
-          </span>
-        </div>
+          <div id="playerInputs" class="space-y-2.5 mb-3"></div>
 
-        <!-- 3-Column Editorial Desk Grid -->
-        <div class="grid md:grid-cols-[1.2fr_1fr_0.95fr] gap-5 items-stretch">
+          <button type="button" onclick="addPlayerField()" class="brutal-btn w-full bg-cream hover:bg-lime/40 text-ink font-display font-bold text-sm py-2.5 rounded-xl">
+            + Add Player Seat
+          </button>
 
-          <!-- Card 01: Players -->
-          <div class="bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">01 / The Players</span>
-              <span class="font-mono text-[10px] text-ink-subtle">2–6 seats</span>
+          <!-- Mode & Settings inside Left Column -->
+          <div class="mt-5 pt-4 border-t-[3px] border-ink space-y-3">
+            <label class="flex items-start justify-between gap-3 bg-coral/15 border-[2.5px] border-ink rounded-xl p-3 cursor-pointer">
+              <div>
+                <p class="font-display font-extrabold text-base leading-tight flex items-center gap-1.5">
+                  <span>🕵️ Undercover Mode</span>
+                  <span class="bg-coral text-white font-mono text-[9px] px-1.5 py-0.5 rounded border border-ink">3+</span>
+                </p>
+                <p class="text-xs font-medium text-ink/75 mt-1">
+                  1 secret player gets a <b>slightly wrong vibe</b> instead of a crazy mission. Spot the odd clue!
+                </p>
+              </div>
+              <input id="undercoverToggle" type="checkbox" onchange="updateLaunchReadiness()" class="mt-1 w-5 h-5 accent-coral shrink-0 cursor-pointer" />
+            </label>
+
+            <label class="flex items-start justify-between gap-3 bg-mango/25 border-[2.5px] border-ink rounded-xl p-3 cursor-pointer">
+              <div>
+                <p class="font-display font-extrabold text-base leading-tight">🎯 Inside-Joke Name Prompts</p>
+                <p class="text-xs font-medium text-ink/75 mt-0.5">
+                  Drops random lobby names into clues so humor leaks who wrote it.
+                </p>
+              </div>
+              <input id="insideJokeToggle" type="checkbox" checked class="mt-1 w-5 h-5 accent-ink shrink-0 cursor-pointer" />
+            </label>
+
+            <div class="flex items-center justify-between gap-3 bg-cream border-[2.5px] border-ink rounded-xl px-3 py-2.5">
+              <span class="font-mono text-xs font-bold uppercase">Turn Timer</span>
+              <select id="timerSelect" class="bg-white border-2 border-ink rounded-lg px-2.5 py-1 font-mono text-xs font-bold focus:outline-none">
+                <option value="25">25 sec</option>
+                <option value="35" selected>35 sec</option>
+                <option value="45">45 sec</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: VIBE / PREMISE + LAUNCH -->
+        <section class="flex flex-col gap-5">
+          <div class="brutal rounded-2xl bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="bg-mango border-2 border-ink font-mono text-xs font-bold px-2 py-0.5 rounded-md">02</span>
+                <h2 class="font-display font-extrabold text-xl">Round Vibe</h2>
+              </div>
+              <button id="aiVibeBtn" type="button" onclick="generateFreshPremise()" class="brutal-btn bg-lavender text-ink font-mono text-[11px] font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+                <span>✨ Gemini Fresh Vibe</span>
+              </button>
             </div>
 
-            <div id="playerInputs" class="space-y-2.5 mb-4 flex-1"></div>
+            <div id="premiseGrid" class="grid grid-cols-2 gap-2.5 mb-3"></div>
 
-            <button type="button" onclick="addPlayerField()" class="w-full border border-dashed border-rule hover:border-ink/40 bg-paper/50 hover:bg-paper text-ink-muted hover:text-ink py-2.5 rounded-md font-mono text-[11px] uppercase tracking-wider transition">
-              + Add player
-            </button>
-          </div>
-
-          <!-- Card 02: Mode & Twist -->
-          <div class="bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col justify-between">
-            <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle mb-4">02 / The Mode</p>
-
-              <label class="flex items-start justify-between gap-4 p-4 rounded-lg border border-rule bg-paper/70 hover:border-clay/50 cursor-pointer transition mb-4">
-                <div>
-                  <p class="font-serif text-lg text-ink leading-snug mb-1">Secret Saboteur</p>
-                  <p class="text-xs leading-relaxed text-ink-muted">
-                    Optional (3+ players). Everyone builds around one quiet theme while one hidden saboteur slips in a disaster.
-                  </p>
-                </div>
-                <input id="saboteurToggle" type="checkbox" class="mt-1 w-4 h-4 accent-clay shrink-0 cursor-pointer" />
-              </label>
-
-              <div class="space-y-2.5 pt-2 border-t border-rule/80">
-                <div class="flex items-start gap-2.5 text-xs text-ink-muted">
-                  <span class="font-mono text-[10px] text-clay mt-0.5">01</span>
-                  <span>Each player gets 30 seconds and a secret role so nothing overlaps.</span>
-                </div>
-                <div class="flex items-start gap-2.5 text-xs text-ink-muted">
-                  <span class="font-mono text-[10px] text-clay mt-0.5">02</span>
-                  <span>Debate out loud, count 3–2–1, and point before tapping Reveal.</span>
-                </div>
+            <!-- Selected Premise Preview -->
+            <div class="bg-cream border-[2.5px] border-ink rounded-xl p-3 flex items-start gap-2.5">
+              <span id="selectedPremiseEmoji" class="text-2xl leading-none mt-0.5">📹</span>
+              <div class="min-w-0">
+                <p id="selectedPremiseName" class="font-display font-extrabold text-base leading-tight">3 AM CCTV Footage</p>
+                <p id="selectedPremiseDesc" class="text-xs font-medium text-ink/75 mt-0.5">Grainy security camera catching a totally unexplainable incident.</p>
               </div>
             </div>
           </div>
 
-          <!-- Card 03: Launch & Status -->
-          <div class="bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col justify-between">
-            <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle mb-4">03 / Readiness</p>
-
-              <ul class="space-y-2.5 text-xs mb-6">
-                <li class="flex items-center justify-between py-2 border-b border-rule/70">
-                  <span class="text-ink-muted">Gemini text key</span>
-                  <span id="statusGemini" class="font-mono text-[11px] text-clay-dark">Not set</span>
-                </li>
-                <li class="flex items-center justify-between py-2 border-b border-rule/70">
-                  <span class="text-ink-muted">Pollinations key</span>
-                  <span id="statusPoll" class="font-mono text-[11px] text-clay-dark">Not set</span>
-                </li>
-                <li class="flex items-center justify-between py-2 border-b border-rule/70">
-                  <span class="text-ink-muted">Image model</span>
-                  <span id="statusModel" class="font-mono text-[11px] text-ink">flux</span>
-                </li>
-                <li class="flex items-center justify-between py-2">
-                  <span class="text-ink-muted">Mode</span>
-                  <span id="statusMode" class="font-mono text-[11px] text-ink">Live AI</span>
-                </li>
-              </ul>
+          <!-- LAUNCH CARD -->
+          <div class="brutal-lg rounded-2xl bg-lime p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="modeBadge" class="bg-white border-2 border-ink font-mono text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">
+                Classic Mashup
+              </span>
+              <span id="readinessLabel" class="font-mono text-[11px] font-bold text-ink/80">Checking keys…</span>
             </div>
 
-            <div>
-              <button onclick="startGame()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 px-5 rounded-md transition flex items-center justify-center gap-2.5 active:scale-[0.99]">
-                <span>Start the round</span>
-                <span class="font-mono text-xs opacity-80">↘</span>
-              </button>
-              <p class="text-[11px] text-ink-subtle text-center mt-3">
-                No accounts. No saved prompts on our side.
-              </p>
-            </div>
+            <button type="button" onclick="startGame()" class="brutal-btn w-full bg-ink text-lime font-display font-extrabold text-xl py-4 rounded-2xl tracking-tight">
+              START THE ROUND →
+            </button>
+
+            <p id="scoreCarryNote" class="hidden text-center font-mono text-[11px] font-bold mt-3 text-ink/80">
+              Scores from previous rounds stay active!
+            </p>
           </div>
-
-        </div>
+        </section>
       </div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- SCREEN 2: PASS PHONE HANDOFF               -->
-    <!-- ========================================== -->
-    <section id="screen-handoff" class="hidden max-w-md mx-auto pt-8 sm:pt-12 pb-10 fade-in">
-      <div class="bg-sage border border-sage-deep arch-card px-8 pt-14 pb-10 text-center">
-        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-3">
-          Pass the phone to
+    <!-- ================================================ -->
+    <!-- SCREEN 2: PASS-THE-PHONE HANDOFF                 -->
+    <!-- ================================================ -->
+    <section id="screen-handoff" class="hidden max-w-md mx-auto pt-4 sm:pt-10 pop-in">
+      <div id="handoffCard" class="brutal-lg rounded-3xl bg-mango p-7 sm:p-9 text-center">
+        <span id="handoffSeatPill" class="inline-block bg-white border-2 border-ink font-mono text-xs font-bold px-3 py-1 rounded-full mb-5">
+          SEAT 01 / 03
+        </span>
+        <p class="font-mono text-xs font-bold uppercase tracking-widest mb-1 text-ink/75">
+          Hand the phone to
         </p>
-        <h2 id="handoffName" class="font-serif text-4xl sm:text-5xl text-ink leading-tight mb-4 break-words">
-          Player
+        <h2 id="handoffName" class="font-display font-extrabold text-5xl leading-none mb-5 break-words">
+          Player 1
         </h2>
-        <div class="w-16 h-px bg-ink/15 mx-auto mb-5"></div>
-        <p class="text-sm text-ink-muted mb-8">
-          Make sure nobody else is peeking at the screen.
-        </p>
-
-        <button onclick="showPromptScreen()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 px-6 rounded-md transition inline-flex items-center justify-center gap-2 active:scale-[0.99]">
-          <span>I am ready</span>
-          <span>→</span>
+        <div class="bg-white border-[2.5px] border-ink rounded-2xl p-3.5 mb-6 text-sm font-bold">
+          🫣 Poker faces on! Nobody else peeks.
+        </div>
+        <button type="button" onclick="showPromptScreen()" class="brutal-btn w-full bg-ink text-lime font-display font-extrabold text-lg py-4 rounded-2xl">
+          IT'S ME — PEEK 👀
         </button>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SCREEN 3: PROMPT INPUT                     -->
-    <!-- ========================================== -->
-    <section id="screen-prompt" class="hidden max-w-lg mx-auto pt-4 sm:pt-8 pb-10 fade-in">
-      <div class="bg-surface border border-rule rounded-xl p-6 sm:p-8">
-        <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-rule">
+    <!-- ================================================ -->
+    <!-- SCREEN 3: SECRET CLUE PROMPT                     -->
+    <!-- ================================================ -->
+    <section id="screen-prompt" class="hidden max-w-lg mx-auto pt-2 sm:pt-6 pop-in">
+      <div class="brutal-lg rounded-3xl bg-white p-5 sm:p-6">
+        <!-- Player + Numeric Timer -->
+        <div class="flex items-center justify-between gap-3 mb-2">
           <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-0.5">Active Turn</p>
-            <p id="promptPlayerName" class="font-serif text-2xl text-ink leading-tight">Player</p>
+            <p class="font-mono text-[10px] font-bold uppercase text-ink/60">Active Writer</p>
+            <p id="promptPlayerName" class="font-display font-extrabold text-2xl leading-tight">Player</p>
           </div>
-          <span id="timerBadge" class="font-mono text-sm font-medium bg-sage text-ink px-3.5 py-1.5 rounded-full border border-sage-deep tabular-nums">
-            30s
+          <span id="timerBadge" class="brutal-sm bg-lime font-mono font-bold text-base px-3.5 py-1.5 rounded-xl tabular-nums">
+            35s
           </span>
         </div>
 
-        <!-- Optional Theme / Saboteur Banner -->
-        <div id="themeBanner" class="hidden rounded-lg p-4 mb-5 text-xs leading-relaxed border"></div>
-
-        <div class="bg-paper border border-rule rounded-lg p-4 mb-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-1">Your Secret Role</p>
-          <h3 id="roleTitle" class="font-serif text-xl text-ink mb-1">The Main Character</h3>
-          <p id="roleHint" class="font-serif italic text-sm text-ink-muted">e.g., A dramatic pigeon wearing sunglasses</p>
+        <!-- Draining Visual Timer Bar -->
+        <div class="w-full h-3.5 bg-cream border-[2.5px] border-ink rounded-full overflow-hidden mb-4">
+          <div id="timerBar" class="h-full bg-lime transition-[width] duration-1000 linear" style="width: 100%"></div>
         </div>
 
-        <label for="promptText" class="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-2">
-          Your clue
-        </label>
-        <textarea id="promptText" rows="3" placeholder="Type one clear, vivid detail..." class="w-full bg-paper border border-rule rounded-md p-3.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 mb-5 focus:outline-none focus:border-ink resize-none"></textarea>
+        <!-- Vibe / Undercover Card -->
+        <div id="vibeBanner" class="border-[2.5px] border-ink rounded-2xl p-3.5 mb-4"></div>
 
-        <button onclick="submitPrompt()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 rounded-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
-          <span>Lock in clue</span>
-          <span class="font-mono text-xs opacity-80">↘</span>
+        <!-- Personality Role Slot -->
+        <div class="bg-cream border-[2.5px] border-ink rounded-2xl p-4 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="roleTag" class="bg-cobalt text-white border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+              Your Slot
+            </span>
+            <span class="font-mono text-[10px] font-bold text-ink/55">SHORT &amp; FUNNY WINS</span>
+          </div>
+          <h3 id="rolePrompt" class="font-display font-extrabold text-xl leading-snug mb-1">
+            Describe something wild…
+          </h3>
+          <p id="roleHint" class="text-xs font-medium text-ink/65">
+            Tip: Personality beats generic nouns!
+          </p>
+        </div>
+
+        <!-- Clue Input -->
+        <textarea id="promptText" rows="3" maxlength="120" placeholder="e.g., Batman arguing aggressively over ₹10 coriander" class="w-full bg-cream border-[3px] border-ink rounded-2xl p-3.5 text-base font-semibold placeholder:text-ink/40 focus:outline-none focus:bg-lime/20 resize-none mb-2"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fillRandomIdea()" class="brutal-btn bg-white font-mono text-[11px] font-bold px-3 py-1.5 rounded-lg">
+              🎲 Random Idea
+            </button>
+            <button id="aiSparkBtn" type="button" onclick="generateAiSpark()" class="brutal-btn bg-lavender font-mono text-[11px] font-bold px-3 py-1.5 rounded-lg">
+              ✨ AI Spark (2)
+            </button>
+          </div>
+          <span id="charCounter" class="font-mono text-[11px] font-bold text-ink/50">0/120</span>
+        </div>
+
+        <button type="button" onclick="submitPrompt()" class="brutal-btn w-full bg-lime text-ink font-display font-extrabold text-lg py-3.5 rounded-2xl">
+          LOCK IT IN 🔒
         </button>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SCREEN 4: COMPOSING / LOADING              -->
-    <!-- ========================================== -->
-    <section id="screen-loading" class="hidden max-w-md mx-auto pt-12 pb-16 text-center fade-in">
-      <div class="w-28 h-28 rounded-full border border-sage-deep bg-sage/60 mx-auto mb-6 flex items-center justify-center soft-pulse">
-        <div class="w-12 h-12 rounded-full border border-clay/50 bg-clay-soft flex items-center justify-center">
-          <span class="font-mono text-[11px] text-clay-dark font-medium">02</span>
-        </div>
+    <!-- ================================================ -->
+    <!-- SCREEN 3.5: QUICK ANTI-PEEK LOCK FLASH           -->
+    <!-- ================================================ -->
+    <section id="screen-lock" class="hidden max-w-sm mx-auto pt-16 text-center pop-in">
+      <div class="brutal-lg rounded-3xl bg-mint p-10">
+        <div class="text-5xl mb-3">🔒</div>
+        <h2 class="font-display font-extrabold text-3xl">LOCKED IN!</h2>
+        <p id="lockNextText" class="font-mono text-xs font-bold uppercase mt-2 text-ink/75">Prepping next turn…</p>
       </div>
-      <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-2">Compiling the clues</p>
-      <h2 class="font-serif text-3xl text-ink mb-2">Setting the <span class="italic text-clay">scene…</span></h2>
-      <p id="loadingStatus" class="text-sm text-ink-muted">Blending every input into one cohesive image.</p>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SCREEN 5: REVEAL & VERBAL VOTE             -->
-    <!-- ========================================== -->
-    <section id="screen-reveal" class="hidden pt-4 sm:pt-6 pb-10 fade-in">
-      <div class="grid md:grid-cols-[1.08fr_0.92fr] gap-6 items-start">
+    <!-- ================================================ -->
+    <!-- SCREEN 4: COOKING / LOADING                      -->
+    <!-- ================================================ -->
+    <section id="screen-loading" class="hidden max-w-md mx-auto pt-8 sm:pt-12 text-center pop-in">
+      <div class="brutal-lg rounded-3xl bg-white p-7 sm:p-9">
+        <div class="brutal w-24 h-24 rounded-2xl bg-mango flex items-center justify-center text-5xl mx-auto mb-5 wobble">
+          🎨
+        </div>
+        <h2 class="font-display font-extrabold text-3xl mb-1">AI is cooking…</h2>
+        <p id="loadingQuip" class="text-sm font-semibold text-ink/70 mb-5 min-h-[20px]">
+          Blending everyone's questionable decisions…
+        </p>
 
-        <!-- Framed Print Column -->
-        <div>
-          <div class="bg-surface border border-rule rounded-xl p-3 sm:p-4">
-            <div class="relative rounded-md overflow-hidden bg-paper border border-rule/80 aspect-square">
-              <img id="generatedImage" src="" alt="AI Mashup Scene" class="w-full h-full object-cover" />
-            </div>
-            <div class="flex items-center justify-between pt-3 px-0.5">
-              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">Exhibit / Round Mashup</span>
-              <button onclick="togglePromptDebug()" class="font-mono text-[10px] uppercase tracking-wider text-ink-muted hover:text-clay transition">
-                View AI prompt
-              </button>
-            </div>
-            <p id="debugPromptText" class="hidden text-xs leading-relaxed text-ink-muted bg-paper border border-rule rounded-md p-3 mt-3"></p>
+        <div class="space-y-2 text-left mb-4">
+          <div id="stepGemini" class="flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-mango/35">
+            <span>01. Gemini writing scene, roast &amp; questions</span>
+            <span class="font-mono">...</span>
+          </div>
+          <div id="stepImage" class="flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-cream">
+            <span>02. Painting exhibit artwork</span>
+            <span class="font-mono">WAIT</span>
           </div>
         </div>
 
-        <!-- Question & Voting Desk Column -->
-        <div class="bg-surface border border-rule rounded-xl p-6 sm:p-7 flex flex-col">
-          <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-rule">
-            <span id="qCounter" class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">Question 01 / 03</span>
-            <span id="qBadge" class="font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-sage text-ink">
-              Discuss &amp; Point
-            </span>
-          </div>
-
-          <h3 id="questionText" class="font-serif text-2xl sm:text-[1.7rem] leading-snug text-ink mb-3">
-            Who added the…?
-          </h3>
-          <p id="voteInstruction" class="text-sm leading-relaxed text-ink-muted mb-6">
-            Talk it over, count <span class="font-mono text-xs text-ink">3–2–1</span> out loud, and point at who you suspect—then reveal the author.
-          </p>
-
-          <!-- Revealed Author Panel -->
-          <div id="revealAnswerBox" class="hidden bg-paper border border-rule rounded-lg p-5 mb-6 text-center fade-in">
-            <p id="revealLabel" class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-1">
-              Written by
-            </p>
-            <p id="correctPlayerName" class="font-serif text-3xl text-ink italic mb-4 break-words">Player</p>
-            <div class="w-full h-px bg-rule mb-4"></div>
-            <p id="scorerHint" class="text-xs text-ink-muted mb-3">
-              Tap everyone who pointed accurately (+100 pts):
-            </p>
-            <div id="scorerButtons" class="flex flex-wrap gap-2 justify-center"></div>
-
-            <button id="saboteurWinBtn" onclick="toggleSaboteurWin()" class="hidden mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-clay/50 bg-clay-soft/60 text-clay-dark hover:bg-clay-soft transition">
-              Saboteur fooled everyone (+200 pts)
+        <div id="loadingErrorBox" class="hidden mt-5 bg-coral/15 border-[2.5px] border-ink rounded-2xl p-4 text-left">
+          <p class="font-mono text-[11px] font-bold uppercase text-coral mb-1">Generation hiccup</p>
+          <p id="loadingErrorText" class="text-xs font-semibold mb-3"></p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="generateGameRound(false)" class="brutal-btn flex-1 bg-lime font-display font-extrabold text-sm py-2.5 rounded-xl">
+              ↻ Retry (Keep Clues)
+            </button>
+            <button type="button" onclick="confirmReturnToLobby()" class="brutal-btn bg-white font-mono text-xs font-bold px-3 py-2.5 rounded-xl">
+              Lobby
             </button>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <button id="revealBtn" onclick="revealAnswer()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 rounded-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
-            <span>Reveal author</span>
-            <span class="font-mono text-xs opacity-80">↘</span>
+    <!-- ================================================ -->
+    <!-- SCREEN 5: DRAMATIC CURTAIN DROP                  -->
+    <!-- ================================================ -->
+    <section id="screen-curtain" class="hidden max-w-md mx-auto pt-8 sm:pt-12 text-center pop-in">
+      <div class="brutal-lg rounded-3xl bg-ink text-cream p-7 sm:p-9">
+        <span class="inline-block bg-coral text-white border-2 border-cream font-mono text-xs font-bold px-3 py-1 rounded-full mb-5">
+          EXHIBIT READY
+        </span>
+        <h2 class="font-display font-extrabold text-4xl leading-tight mb-3">
+          Everyone huddle around the phone!
+        </h2>
+        <p class="text-sm font-medium text-cream/80 mb-6">
+          Count <span class="font-mono font-bold text-mango">3… 2… 1…</span> out loud before dropping the curtain.
+        </p>
+        <div class="brutal bg-mango text-ink rounded-2xl py-8 px-4 mb-6 -rotate-1 wobble">
+          <p class="text-5xl mb-2">🚨</p>
+          <p id="curtainVibeText" class="font-display font-extrabold text-xl">CLASSIFIED SCENE</p>
+        </div>
+        <button type="button" onclick="openRevealScreen()" class="brutal-btn w-full bg-lime text-ink font-display font-extrabold text-xl py-4 rounded-2xl">
+          DROP THE CURTAIN 🎬
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================ -->
+    <!-- SCREEN 6: REVEAL, MATCH & INTERROGATE            -->
+    <!-- ================================================ -->
+    <section id="screen-reveal" class="hidden pop-in">
+      <div class="grid lg:grid-cols-[0.95fr_1.05fr] gap-6 items-start">
+
+        <!-- LEFT: TILTED POLAROID EXHIBIT -->
+        <div class="flex flex-col gap-4">
+          <div class="brutal-lg bg-white rounded-2xl p-3 sm:p-4 relative lg:-rotate-1">
+            <div class="tape w-24 h-5 -mt-6 mx-auto mb-2 rotate-1"></div>
+
+            <!-- Image Canvas Area -->
+            <div class="relative rounded-xl overflow-hidden border-[3px] border-ink bg-cream aspect-square">
+              <img id="generatedImage" src="" alt="Generated scene" class="w-full h-full object-cover" />
+              <span id="exhibitVibePill" class="absolute top-2.5 left-2.5 bg-mango border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">
+                VIBE
+              </span>
+            </div>
+
+            <!-- Glued Headline Strip -->
+            <div class="mt-3 bg-ink text-white border-2 border-ink rounded-xl px-3.5 py-2.5">
+              <p class="font-mono text-[9px] font-bold uppercase tracking-widest text-lime mb-0.5">AI HEADLINE</p>
+              <p id="headlineText" class="font-display font-extrabold text-lg sm:text-xl leading-tight">
+                Breaking news from tonight
+              </p>
+            </div>
+
+            <!-- Cheeky Host Roast -->
+            <div class="mt-2.5 bg-coral/15 border-[2.5px] border-ink rounded-xl px-3.5 py-2.5">
+              <p class="font-mono text-[9px] font-bold uppercase text-coral mb-0.5">HOST ROAST</p>
+              <p id="roastText" class="text-sm font-bold leading-snug">
+                Whoever wrote these needs a wellness check.
+              </p>
+            </div>
+
+            <!-- Image Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+              <button type="button" onclick="togglePromptDebug()" class="font-mono text-[11px] font-bold underline decoration-2 hover:text-cobalt">
+                🔍 View AI Prompt
+              </button>
+              <button id="rerollBtn" type="button" onclick="rerollArtwork()" class="brutal-btn bg-cream font-mono text-[11px] font-bold px-3 py-1.5 rounded-lg">
+                ↻ Re-roll Art
+              </button>
+            </div>
+            <p id="debugPromptText" class="hidden mt-2.5 bg-cream border-2 border-ink rounded-xl p-2.5 font-mono text-[11px] leading-relaxed"></p>
+          </div>
+
+          <!-- 15-SECOND DEFENSE / ALIBI WIDGET -->
+          <div class="brutal rounded-2xl bg-cobalt text-white p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="bg-lime text-ink border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                GRILL &amp; ALIBI
+              </span>
+              <button type="button" onclick="cycleGrillQuestion()" class="font-mono text-[11px] font-bold underline">
+                Next Q →
+              </button>
+            </div>
+            <p id="grillQuestionText" class="font-display font-bold text-base sm:text-lg leading-snug mb-3">
+              Who looks way too quiet right now?
+            </p>
+            <div class="flex items-center gap-3">
+              <button id="alibiBtn" type="button" onclick="toggleAlibiTimer()" class="brutal-btn bg-mango text-ink font-display font-extrabold text-sm px-4 py-2 rounded-xl shrink-0">
+                ⏱ 15s Defense
+              </button>
+              <div class="flex-1 h-4 bg-white/25 border-2 border-ink rounded-full overflow-hidden">
+                <div id="alibiBar" class="h-full bg-lime transition-[width] duration-1000 linear" style="width: 100%"></div>
+              </div>
+              <span id="alibiBadge" class="font-mono font-bold text-sm w-8 text-right tabular-nums">15s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: SHUFFLED CLUE MATCHING + UNDERCOVER VOTE -->
+        <div class="flex flex-col gap-4">
+          <div class="brutal rounded-2xl bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h2 class="font-display font-extrabold text-2xl">Match the Clues</h2>
+              <span class="bg-lime border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded-full">
+                SHUFFLED
+              </span>
+            </div>
+            <p id="matchSubtitle" class="text-xs font-semibold text-ink/70 mb-4">
+              Debate out loud and pin who wrote each clue by elimination. Then hit Reveal!
+            </p>
+
+            <div id="clueBoard" class="space-y-3"></div>
+          </div>
+
+          <!-- UNDERCOVER ACCUSATION BOX (Only in Undercover Mode) -->
+          <div id="undercoverVoteBox" class="hidden brutal rounded-2xl bg-coral/15 p-5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-display font-extrabold text-xl">🚨 Accuse the Undercover</h3>
+              <span class="bg-coral text-white border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded-full">
+                BONUS
+              </span>
+            </div>
+            <p class="text-xs font-semibold text-ink/80 mb-3">
+              Crew vibe was <b id="realVibeHint"></b>. Tap who the room accuses:
+            </p>
+            <div id="undercoverSuspectBtns" class="flex flex-wrap gap-2"></div>
+            <div id="undercoverOutcomeBox" class="hidden mt-3 bg-white border-[2.5px] border-ink rounded-xl p-3.5 text-sm font-bold pop-in"></div>
+          </div>
+
+          <!-- MVP OF CHAOS BONUS (Visible after Reveal) -->
+          <div id="mvpVoteBox" class="hidden brutal rounded-2xl bg-mango/35 p-5 pop-in">
+            <h3 class="font-display font-extrabold text-xl mb-1">🏆 MVP of Chaos (+150 pts)</h3>
+            <p class="text-xs font-semibold text-ink/75 mb-3">Tap the funniest / most unhinged clue of the round:</p>
+            <div id="mvpBtns" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- ACTION BUTTONS -->
+          <button id="revealAllBtn" type="button" onclick="revealTruth()" class="brutal-btn w-full bg-coral text-white font-display font-extrabold text-xl py-4 rounded-2xl">
+            REVEAL THE TRUTH 🎭
           </button>
-          <button id="nextQBtn" onclick="nextQuestion()" class="hidden w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 rounded-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
-            <span>Next question</span>
-            <span>→</span>
+          <button id="toScoresBtn" type="button" onclick="showScores()" class="hidden brutal-btn w-full bg-lime text-ink font-display font-extrabold text-xl py-4 rounded-2xl">
+            LEDGER &amp; MEME CARD →
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SCREEN 6: SCOREBOARD                       -->
-    <!-- ========================================== -->
-    <section id="screen-scores" class="hidden max-w-2xl mx-auto pt-4 sm:pt-8 pb-10 fade-in">
-      <div class="bg-surface border border-rule rounded-xl p-6 sm:p-8">
-        <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-rule">
-          <div>
-            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-1">End of Round</p>
-            <h2 class="font-serif text-3xl sm:text-4xl text-ink">The ledger<span class="text-clay">.</span></h2>
+    <!-- ================================================ -->
+    <!-- SCREEN 7: LEDGER, BREAKDOWN & SHAREABLE MEME     -->
+    <!-- ================================================ -->
+    <section id="screen-scores" class="hidden max-w-4xl mx-auto pop-in">
+      <div class="grid md:grid-cols-[0.95fr_1.05fr] gap-6 items-start">
+
+        <!-- LEFT: SHAREABLE MEME CARD -->
+        <div class="brutal-lg rounded-2xl bg-white p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="font-display font-extrabold text-xl">Shareable Meme Card</h2>
+            <span class="bg-mango border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded-full">PNG</span>
           </div>
-          <a id="downloadImgBtn" download="plottwist-ai.jpg" href="#" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-full border border-rule hover:border-ink/40 text-ink-muted hover:text-ink transition">
-            Open / save art ↗
-          </a>
+
+          <canvas id="memeCanvas" class="w-full h-auto border-[3px] border-ink rounded-xl bg-cream mb-3"></canvas>
+
+          <label class="flex items-center gap-2 text-xs font-bold mb-3 cursor-pointer select-none">
+            <input id="memeShowAuthors" type="checkbox" onchange="renderMemeCard()" class="w-4 h-4 accent-cobalt" />
+            Include "who wrote what" credits on card
+          </label>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="downloadMemeCard()" class="brutal-btn flex-1 bg-lime text-ink font-display font-extrabold text-sm py-3 rounded-xl">
+              📥 Save Meme
+            </button>
+            <button id="shareMemeBtn" type="button" onclick="shareMemeCard()" class="hidden brutal-btn flex-1 bg-cobalt text-white font-display font-extrabold text-sm py-3 rounded-xl">
+              📤 Share
+            </button>
+          </div>
+          <p id="memeFallbackNote" class="hidden text-[11px] font-semibold text-ink/65 mt-2">
+            Direct canvas export wasn't allowed by the image host—download will save the original image instead.
+          </p>
         </div>
 
-        <div class="grid sm:grid-cols-[0.75fr_1.25fr] gap-6 items-start mb-7">
-          <div class="bg-paper border border-rule rounded-lg p-2">
-            <img id="scoreArtThumb" src="" alt="Round artwork" class="w-full aspect-square object-cover rounded-sm" />
+        <!-- RIGHT: LEADERBOARD & FULL REVEAL -->
+        <div class="flex flex-col gap-5">
+          <div class="brutal rounded-2xl bg-white p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display font-extrabold text-2xl">🏆 Scoreboard</h2>
+              <button type="button" onclick="resetScores()" class="font-mono text-[11px] font-bold underline text-ink/65 hover:text-coral">
+                Reset pts
+              </button>
+            </div>
+            <div id="leaderboard" class="space-y-2.5"></div>
           </div>
-          <div id="leaderboard" class="space-y-2.5"></div>
-        </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-rule">
-          <button onclick="resetScores()" class="font-mono text-[11px] uppercase tracking-wider text-ink-subtle hover:text-clay-dark transition">
-            Reset scores
-          </button>
-          <button onclick="resetToLobby()" class="bg-ink hover:bg-ink-hover text-white text-sm font-medium px-6 py-3 rounded-md transition inline-flex items-center gap-2 active:scale-[0.99]">
-            <span>Play another round</span>
-            <span class="font-mono text-xs opacity-80">↘</span>
-          </button>
+          <div class="brutal rounded-2xl bg-white p-5">
+            <h3 class="font-display font-extrabold text-xl mb-1">Who Actually Wrote What</h3>
+            <p id="roundVibeSummary" class="text-xs font-semibold text-ink/70 mb-3"></p>
+            <div id="fullRevealList" class="space-y-2"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="nextRoundKeepSquad()" class="brutal-btn flex-1 bg-lime text-ink font-display font-extrabold text-lg py-3.5 rounded-2xl">
+              NEXT ROUND →
+            </button>
+            <button type="button" onclick="confirmReturnToLobby()" class="brutal-btn bg-white text-ink font-display font-bold text-sm px-5 py-3.5 rounded-2xl">
+              Edit Lobby
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -481,119 +693,303 @@
   </div>
 
   <script>
-    const ROLES = [
-      { title: "The Main Character", hint: "e.g., A dramatic pigeon wearing sunglasses" },
-      { title: "The Location", hint: "e.g., Inside a crowded local train" },
-      { title: "The Chaotic Action", hint: "e.g., Aggressively frying samosas" },
-      { title: "The Weird Object", hint: "e.g., Holding a glowing lightsaber" },
-      { title: "The Art Style / Vibe", hint: "e.g., Vintage hand-painted movie poster" },
-      { title: "The Plot Twist", hint: "e.g., Aliens watching from the background" }
+    // =========================================================================
+    // CURATED BUILT-IN PREMISES (Instant start + rich Undercover decoys)
+    // =========================================================================
+    const BUILTIN_PREMISES = [
+      {
+        id: "cctv",
+        emoji: "📹",
+        name: "3 AM CCTV Footage",
+        desc: "Grainy security camera catching a totally unexplainable incident.",
+        crewVibe: "3 AM convenience store security camera footage",
+        decoyVibe: "3 AM metro train station platform camera",
+        styleHint: "grainy green-tinted overhead CCTV security camera frame, realistic lighting",
+        slots: [
+          { role: "The Suspect", prompt: "Who gets caught on camera sneaking in?", hint: "e.g., A sleepwalking superhero in bunny slippers", ideas: ["A dramatic cat wearing a leather jacket", "Batman arguing with a vending machine", "A tired dad clutching a rice cooker"] },
+          { role: "The Evidence", prompt: "What weird thing is {TARGET} desperately trying to hide?", hint: "e.g., A stolen ceiling fan", ideas: ["A live goat wearing sunglasses", "An oversized glowing traffic cone", "Five suspiciously warm tiffin boxes"] },
+          { role: "The Disaster", prompt: "What chaotic thing just broke or exploded?", hint: "e.g., The snack aisle flooding with chai", ideas: ["A pyramid of instant noodles collapsing", "An ATM spraying monopoly money", "A scooter stuck halfway in the fridge"] },
+          { role: "The Witness", prompt: "Who is standing there doing absolutely nothing?", hint: "e.g., A bored guard eating chips", ideas: ["A pigeon staring straight into the lens", "A grandma live-streaming the mess", "Two cops taking a blurry selfie"] },
+          { role: "The Escape Ride", prompt: "How are they trying to flee the scene?", hint: "e.g., Escaping on a squeaky shopping cart", ideas: ["Riding a pink bicycle with training wheels", "Trying to sprint inside a giant suitcase", "Balancing on an office swivel chair"] },
+          { role: "The Plot Twist", prompt: "What absurd detail lurks in the background?", hint: "e.g., Aliens calmly paying at checkout", ideas: ["A wedding band tuning instruments", "A dinosaur peaking through the glass door", "A huge banner that looks suspiciously celebratory"] }
+        ]
+      },
+      {
+        id: "news",
+        emoji: "📺",
+        name: "Breaking News Disaster",
+        desc: "Live TV reporter trying to stay serious as everything goes sideways.",
+        crewVibe: "chaotic live breaking news TV broadcast in the middle of a street",
+        decoyVibe: "chaotic outdoor cooking competition broadcast",
+        styleHint: "vibrant candid TV news broadcast photojournalism, dramatic daylight",
+        slots: [
+          { role: "The Headliner", prompt: "What bizarre person or creature caused the news alert?", hint: "e.g., An angry goose mayor", ideas: ["A buff chef holding a golden spatula", "Superman stuck in a plastic lawn chair", "A runaway robot waving a flag"] },
+          { role: "The Stunt", prompt: "What would get {TARGET} interviewed live on TV?", hint: "e.g., Frying samosas on a flooded roof", ideas: ["Directing traffic with a cricket bat", "Negotiating with a very stubborn cow", "Building a sofa fort on the highway"] },
+          { role: "The Prop", prompt: "What ridiculous object is blocking the camera?", hint: "e.g., A giant inflatable duck", ideas: ["A flying umbrella full of glitter", "A megaphone taped to a broomstick", "A towering cake wobbling sideways"] },
+          { role: "The Reporter", prompt: "What is the news reporter desperately doing?", hint: "e.g., Holding a tiny umbrella during a storm", ideas: ["Shouting into a banana by mistake", "Running backwards while dodging puddles", "Giving a thumbs-up while panicking"] },
+          { role: "The Crowd", prompt: "What is the background crowd doing?", hint: "e.g., Aggressively waving at their mom", ideas: ["Taking mirror selfies with the chaos", "Starting an impromptu dance circle", "Selling hot snacks in the front row"] },
+          { role: "The Wild Cameo", prompt: "What impossible thing happens in the sky?", hint: "e.g., A flying auto-rickshaw", ideas: ["Confetti falling out of nowhere", "A hot air balloon shaped like a shoe", "Lightning striking a cardboard castle"] }
+        ]
+      },
+      {
+        id: "wedding",
+        emoji: "💒",
+        name: "Wedding Chaos Photo",
+        desc: "The exact split-second the photographer regretted taking this gig.",
+        crewVibe: "a lavish crowded outdoor wedding reception photoshoot",
+        decoyVibe: "a chaotic local town fair / carnival ground",
+        styleHint: "vivid candid flash photography of a crowded celebration, bold rich colors",
+        slots: [
+          { role: "The Gatecrasher", prompt: "Who showed up uninvited and stole the spotlight?", hint: "e.g., A jealous ex riding a horse", ideas: ["A superhero wearing a borrowed garland", "A raccoon in a tiny bow tie", "A heavily armed MasterChef judge"] },
+          { role: "The Cursed Gift", prompt: "What awkward gift did {TARGET} bring on stage?", hint: "e.g., A framed screenshot of an IOU", ideas: ["A gigantic shiny pressure cooker", "A cactus wrapped in newspaper", "A dusty treadmill with a bow"] },
+          { role: "The Meltdown", prompt: "What is currently collapsing in front of everyone?", hint: "e.g., The 7-tier wedding cake sliding off", ideas: ["The fairy-light tent leaning sideways", "The buffet table overrun by monkeys", "A fountain shooting orange soda"] },
+          { role: "The Auntie / Uncle", prompt: "What is the loudest relative doing in the corner?", hint: "e.g., Judging everyone's plate size", ideas: ["Aggressively guarding the dessert tray", "Taking photos with an iPad on full brightness", "Napping right beside the giant speakers"] },
+          { role: "The Dance Move", prompt: "What chaotic move is happening on the floor?", hint: "e.g., Doing pushups in a tuxedo", ideas: ["A human pyramid wobbling badly", "Breakdancing with a plate of food", "Using napkins like helicopter blades"] },
+          { role: "The Background", prompt: "What completely wrong thing sits behind the stage?", hint: "e.g., A huge glowing Ferris wheel", ideas: ["A stray buffalo chewing flowers", "A massive DJ booth inside a tractor", "Fireworks spelling chaos across the sky"] }
+        ]
+      },
+      {
+        id: "poster",
+        emoji: "🎬",
+        name: "90s Masala Poster",
+        desc: "Zero physics, maximum drama, painted like an iconic blockbuster.",
+        crewVibe: "dramatic hand-painted 1990s action movie poster",
+        decoyVibe: "dramatic 1990s sci-fi alien invasion movie poster",
+        styleHint: "bold vibrant retro 1990s hand-painted cinema poster art, heroic poses, fiery sky",
+        slots: [
+          { role: "The Lead Hero", prompt: "Who is striking the most dramatic hero pose?", hint: "e.g., A furious chef with flying sunglasses", ideas: ["Batman riding a roaring lion", "A pigeon wearing twin gold chains", "A grandma holding dual umbrellas"] },
+          { role: "The Villain", prompt: "What absurd boss is {TARGET} fighting?", hint: "e.g., A giant evil traffic cop", ideas: ["A ruthless billionaire made of samosas", "A cyber-villain throwing alarm clocks", "A super-buff squirrel in a cape"] },
+          { role: "The Weapon", prompt: "What useless item is treated like a sword?", hint: "e.g., A flaming wooden ladle", ideas: ["A glowing cricket stump", "A stainless-steel lunchbox shield", "A giant golden wrench"] },
+          { role: "The Explosion", prompt: "What completely non-explosive thing is exploding?", hint: "e.g., A slow rickshaw in mid-air", ideas: ["A bicycle launching over a volcano", "A tea stall erupting with sparks", "A tiny speedboat flying past clouds"] },
+          { role: "The Sidekick", prompt: "Who is dramatically crying or roaring beside them?", hint: "e.g., A goat wearing aviator shades", ideas: ["A confused robot holding roses", "A dog driving a jeep with one paw", "A dramatic saxophonist on fire"] },
+          { role: "The Sky", prompt: "What massive dramatic face or thing fills the clouds?", hint: "e.g., A giant roaring dinosaur head", ideas: ["A glowing disco ball moon", "Helicopters circling a giant trophy", "Lightning splitting a stormy ocean"] }
+        ]
+      },
+      {
+        id: "trip",
+        emoji: "🚗",
+        name: "Group Trip Gone Wrong",
+        desc: "The candid photo nobody actually wanted posted in the group chat.",
+        crewVibe: "chaotic road trip beachside breakdown snapshot",
+        decoyVibe: "chaotic snowy mountain campsite emergency snapshot",
+        styleHint: "vibrant candid smartphone travel photography, funny exaggerated action, sharp focus",
+        slots: [
+          { role: "The Navigator", prompt: "Where did {TARGET}'s shortcut actually lead everyone?", hint: "e.g., Straight into a knee-deep mud pit", ideas: ["Into a flock of angry peacocks", "Right onto a dead-end wooden dock", "Inside a very confused farmer's yard"] },
+          { role: "The Vehicle", prompt: "What happened to the rented vehicle?", hint: "e.g., Roof rack piled higher than a bus", ideas: ["One door replaced with a bedsheet", "Flat tire propped on a suitcase", "Covered completely in wet laundry"] },
+          { role: "The Overpacker", prompt: "What pointless luxury item did someone insist on bringing?", hint: "e.g., A full-size ring light & iron", ideas: ["An entire portable smoothie station", "A giant velvet gaming chair", "Five different Bluetooth speakers"] },
+          { role: "The Problem", prompt: "What animal or disaster ruined the snacks?", hint: "e.g., Seagulls hijacking the pizza box", ideas: ["A crab holding car keys hostage", "A goat chewing the road map", "Wind flipping the whole picnic tent"] },
+          { role: "The Mood", prompt: "What is the most stressed person currently doing?", hint: "e.g., Staring dead-eyed at Google Maps", ideas: ["Holding two umbrellas and yelling", "Trying to charge a phone with lemons", "Dramatically lying face-down on a bag"] },
+          { role: "The Backdrop", prompt: "What absurd landmark looms right behind them?", hint: "e.g., A tiny lighthouse in thick fog", ideas: ["A gigantic rusty Ferris wheel", "Sudden thunderstorm rolling over hills", "A neon tourist sign falling sideways"] }
+        ]
+      },
+      {
+        id: "crime",
+        emoji: "🔎",
+        name: "Crime Scene Evidence",
+        desc: "Detectives are baffled. Every clue raises ten worse questions.",
+        crewVibe: "dramatic police crime scene photo inside a messy living room",
+        decoyVibe: "messy secret magic-show backstage dressing room",
+        styleHint: "crisp dramatic flash photography, stylized comic-realistic detective movie look",
+        slots: [
+          { role: "The Prime Suspect", prompt: "Who got caught holding the dumbest weapon?", hint: "e.g., A raccoon wearing silk gloves", ideas: ["A magician sweating in a cape", "A chef covered in suspicious flour", "A penguin wearing tiny handcuffs"] },
+          { role: "Exhibit A", prompt: "What bizarre clue has {TARGET}'s fingerprints all over it?", hint: "e.g., A half-eaten mango in a trophy", ideas: ["A rubber chicken stuffed with glitter", "A melted wax statue of a duck", "A bright pink passport wallet"] },
+          { role: "The Chalk Outline", prompt: "What hilarious shape is taped on the floor?", hint: "e.g., A giant spilled pizza outline", ideas: ["A suspiciously huge boot print", "An overturned tricycle outline", "Trail of muddy paw prints on walls"] },
+          { role: "The Motive", prompt: "What priceless treasure went missing?", hint: "e.g., The last Wi-Fi router on Earth", ideas: ["A golden shiny toaster", "The world's fanciest sofa cushion", "A glowing jar of pickled lemons"] },
+          { role: "The Detective", prompt: "How is the lead detective blowing the case?", hint: "e.g., Holding the magnifying glass backwards", ideas: ["Eating snacks off the evidence table", "Taking dramatic notes on a napkin", "Interrogating a houseplant seriously"] },
+          { role: "The Hidden Detail", prompt: "What sneaks out from under the couch?", hint: "e.g., A suspicious pair of glowing eyes", ideas: ["A trail of fake playing cards", "A tiny hidden escape tunnel", "A bright neon spotlight cable"] }
+        ]
+      },
+      {
+        id: "stall",
+        emoji: "🍜",
+        name: "Shady Street Stall",
+        desc: "0 stars on hygiene, 5 stars on sheer unexplained entertainment.",
+        crewVibe: "crowded late-night street food stall under neon signs",
+        decoyVibe: "busy midnight rooftop potion alchemy lab",
+        styleHint: "vibrant colorful stylized 3D illustration, dramatic warm neon lighting, sharp details",
+        slots: [
+          { role: "The Chef", prompt: "Who is running this suspicious kitchen?", hint: "e.g., A muscular frog in an apron", ideas: ["Batman flipping gigantic dosas", "A grumpy octopus juggling pans", "A mad scientist wearing oven mitts"] },
+          { role: "The Special Dish", prompt: "What cursed food would {TARGET} actually order?", hint: "e.g., Glowing blue cheese maggi", ideas: ["Spicy noodles served inside a boot", "Flaming cotton-candy pakoras", "Bubblegum-topped garlic bread"] },
+          { role: "The Secret Sauce", prompt: "What questionable ingredient just went in the wok?", hint: "e.g., Glitter and espresso shots", ideas: ["Fizzing purple potion bottles", "A whole rainbow lollipop", "Chili powder poured from a bucket"] },
+          { role: "The Customer", prompt: "Who is waiting hungrily in line?", hint: "e.g., A vampire avoiding garlic naan", ideas: ["A tall knight in squeaky armor", "A sleep-deprived corporate robot", "Three pigeons stacked in a trenchcoat"] },
+          { role: "The Chaos", prompt: "What huge mess is happening behind the counter?", hint: "e.g., Flames hitting the ceiling fan", ideas: ["A smoke ring launching a lid sky-high", "Cats climbing the spice rack", "A blender shooting sparks everywhere"] },
+          { role: "The Atmosphere", prompt: "What weird sign or prop hangs overhead?", hint: "e.g., Neon cactus flickering wildly", ideas: ["Giant hanging disco peppers", "A glowing crystal ball beside jars", "Steam shaped like a grinning dragon"] }
+        ]
+      }
     ];
 
-    const THEMES = [
-      "A peaceful royal wedding",
-      "A quiet sunlit library",
-      "A luxury tropical beach picnic",
-      "A serious corporate boardroom meeting",
-      "A cozy mountain coffee shop",
-      "A formal red-carpet awards night"
+    const LOADING_QUIPS = [
+      "Blending everyone's questionable decisions…",
+      "Arguing with the AI about hands & fingers…",
+      "Checking who definitely bluffed…",
+      "Writing a savage headline for the group chat…",
+      "Framing the crime scene in high drama…"
     ];
 
-    let state = {
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const state = {
+      premises: [...BUILTIN_PREMISES],
+      selectedPremiseIdx: 0,
       players: [],
       scores: {},
-      submissions: [],
+      undercoverMode: false,
+      undercoverIdx: -1,
+      insideJokes: true,
+      turnSeconds: 35,
+      assignedOrder: [], // shuffled slot indices
       currentPlayerIdx: 0,
-      timer: null,
-      questions: [],
-      currentQIdx: 0,
-      imageUrl: "",
-      saboteurMode: false,
-      saboteurIdx: -1,
-      roundTheme: "",
-      saboteurWon: false,
-      activeScreen: "lobby"
+      currentTargetMap: {}, // playerIdx -> random other player name
+      submissions: [], // { player, role, prompt, text, isUndercover, targetName }
+      sparksLeft: 2,
+      // Round AI output
+      roundData: null, // { image_prompt, headline, roast, grill_questions[] }
+      imageBlobUrl: null,
+      imageRawUrl: "",
+      imageCorsSafe: true,
+      // Shuffled clue reveal state
+      shuffledIndices: [],
+      clueGuesses: {}, // subIdx -> guessed playerName
+      clueAwarded: {}, // subIdx -> Set<playerName>
+      revealed: false,
+      undercoverAccusedIdx: -1,
+      undercoverVoters: new Set(),
+      mvpIdx: -1,
+      grillIdx: 0,
+      // Timers
+      turnTimer: null,
+      alibiTimer: null,
+      alibiRunning: false,
+      loadingQuipTimer: null,
+      lockTimeout: null,
+      activeScreen: "lobby",
+      roundCount: 0
     };
 
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, ch => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[ch]);
     }
 
-    function showNotice(message, type = "info") {
-      const box = document.getElementById("noticeBox");
-      const text = document.getElementById("noticeText");
-      text.textContent = message;
-      box.className = "mb-6 px-4 py-3 rounded-lg border text-sm flex items-start justify-between gap-3 fade-in ";
-      if (type === "error") {
-        box.className += "bg-clay-soft/70 border-clay/50 text-clay-dark";
-      } else {
-        box.className += "bg-sage border-sage-deep text-ink";
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
       }
+      return a;
+    }
+
+    function showNotice(msg, type = "info") {
+      const bar = document.getElementById("noticeBar");
+      const text = document.getElementById("noticeMsg");
+      text.textContent = msg;
+      const styles = {
+        error: "bg-coral text-white",
+        success: "bg-lime text-ink",
+        info: "bg-mango text-ink"
+      };
+      bar.className = `brutal-sm rounded-xl px-4 py-3 mb-5 text-sm font-bold flex items-start justify-between gap-3 pop-in ${styles[type] || styles.info}`;
     }
 
     function hideNotice() {
-      document.getElementById("noticeBox").classList.add("hidden");
+      document.getElementById("noticeBar").classList.add("hidden");
     }
 
-    function updateReadinessStatus() {
-      const hasGemini = Boolean((localStorage.getItem("gemini_api_key") || "").trim());
-      const hasPoll = Boolean((localStorage.getItem("pollinations_api_key") || "").trim());
-      const model = localStorage.getItem("pollinations_model") || "flux";
-      const demo = localStorage.getItem("demo_mode") === "true";
-
-      const gemEl = document.getElementById("statusGemini");
-      gemEl.textContent = demo ? "Skipped" : (hasGemini ? "Ready" : "Not set");
-      gemEl.className = `font-mono text-[11px] ${(demo || hasGemini) ? "text-ink" : "text-clay-dark"}`;
-
-      const pollEl = document.getElementById("statusPoll");
-      pollEl.textContent = hasPoll ? "Ready" : "Not set";
-      pollEl.className = `font-mono text-[11px] ${hasPoll ? "text-ink" : "text-ink-subtle"}`;
-
-      document.getElementById("statusModel").textContent = model;
-      document.getElementById("statusMode").textContent = demo ? "Offline Demo" : "Live AI";
+    function clearAllTimers() {
+      clearInterval(state.turnTimer);
+      clearInterval(state.alibiTimer);
+      clearInterval(state.loadingQuipTimer);
+      clearTimeout(state.lockTimeout);
+      state.alibiRunning = false;
     }
 
-    function updateProgressPills(step) {
-      const bar = document.getElementById("topProgress");
-      if (step === 0) {
-        bar.classList.add("hidden");
-        return;
+    function revokeOldImageUrl() {
+      if (state.imageBlobUrl) {
+        URL.revokeObjectURL(state.imageBlobUrl);
+        state.imageBlobUrl = null;
       }
-      bar.classList.remove("hidden");
-      [1, 2, 3].forEach(n => {
-        const dot = document.getElementById(`dot-${n}`);
-        if (n === step) {
-          dot.className = "w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-clay-soft text-clay-dark font-medium border border-clay/30 transition";
-        } else {
-          dot.className = "w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink-muted transition";
-        }
-      });
     }
 
+    function showScreen(id) {
+      state.activeScreen = id;
+      ["lobby", "handoff", "prompt", "lock", "loading", "curtain", "reveal", "scores"].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add("hidden");
+      });
+      document.getElementById(`screen-${id}`).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getKeys() {
+      return {
+        gemini: (localStorage.getItem("gemini_api_key") || "").trim(),
+        poll: (localStorage.getItem("pollinations_api_key") || "").trim(),
+        model: localStorage.getItem("pollinations_model") || "flux",
+        demo: localStorage.getItem("demo_mode") === "true"
+      };
+    }
+
+    function updateLaunchReadiness() {
+      const { gemini, poll, model, demo } = getKeys();
+      const dot = document.getElementById("keyStatusDot");
+      const label = document.getElementById("readinessLabel");
+      const modeBadge = document.getElementById("modeBadge");
+      const uc = document.getElementById("undercoverToggle").checked;
+
+      modeBadge.textContent = uc ? "🕵️ Undercover Fusion" : "⚡ Classic Mashup";
+      modeBadge.className = uc
+        ? "bg-coral text-white border-2 border-ink font-mono text-[10px] font-bold px-2.5 py-1 rounded-full uppercase"
+        : "bg-white border-2 border-ink font-mono text-[10px] font-bold px-2.5 py-1 rounded-full uppercase";
+
+      if (demo) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-mint border border-ink";
+        label.textContent = "Offline Demo Mode";
+      } else if (gemini && poll) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-lime border border-ink";
+        label.textContent = `Gemini + ${model} ready`;
+      } else if (gemini) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-mango border border-ink";
+        label.textContent = "Gemini OK · Classic imgs";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-coral border border-ink";
+        label.textContent = "Add Gemini key or Demo";
+      }
+
+      const carry = document.getElementById("scoreCarryNote");
+      carry.classList.toggle("hidden", state.roundCount === 0);
+    }
+
+    // =========================================================================
+    // INIT & SETTINGS
+    // =========================================================================
     window.onload = () => {
       document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
       document.getElementById("pollinationsKeyInput").value = localStorage.getItem("pollinations_api_key") || "";
       document.getElementById("pollModelSelect").value = localStorage.getItem("pollinations_model") || "flux";
       document.getElementById("demoModeToggle").checked = localStorage.getItem("demo_mode") === "true";
 
+      document.getElementById("promptText").addEventListener("input", e => {
+        document.getElementById("charCounter").textContent = `${e.target.value.length}/120`;
+      });
+
       addPlayerField("Player 1");
       addPlayerField("Player 2");
       addPlayerField("Player 3");
-      updateReadinessStatus();
+      renderPremiseGrid();
+      updateLaunchReadiness();
     };
 
-    function scrollToDesk() {
-      document.getElementById("gameDesk").scrollIntoView({ behavior: "smooth", block: "start" });
+    function toggleHowTo() {
+      document.getElementById("howToDrawer").classList.toggle("hidden");
     }
 
     function toggleSettings() {
-      document.getElementById("settingsBox").classList.toggle("hidden");
+      document.getElementById("settingsDrawer").classList.toggle("hidden");
     }
 
     function saveSettings() {
@@ -601,395 +997,1288 @@
       localStorage.setItem("pollinations_api_key", document.getElementById("pollinationsKeyInput").value.trim());
       localStorage.setItem("pollinations_model", document.getElementById("pollModelSelect").value);
       localStorage.setItem("demo_mode", document.getElementById("demoModeToggle").checked);
-      updateReadinessStatus();
+      updateLaunchReadiness();
+      document.getElementById("settingsDrawer").classList.add("hidden");
+      showNotice("Keys saved on this device!", "success");
+    }
+
+    function confirmReturnToLobby() {
+      if (state.activeScreen === "lobby") return;
+      clearAllTimers();
       hideNotice();
-      document.getElementById("settingsBox").classList.add("hidden");
-      showNotice("Settings saved locally in this browser.");
+      updateLaunchReadiness();
+      showScreen("lobby");
+    }
+
+    // =========================================================================
+    // LOBBY: PLAYERS & PREMISES
+    // =========================================================================
+    function updateSeatCounter() {
+      const n = document.getElementById("playerInputs").children.length;
+      document.getElementById("seatCounter").textContent = `${n} / 6`;
+    }
+
+    function addPlayerField(defaultVal = "") {
+      const container = document.getElementById("playerInputs");
+      if (container.children.length >= 6) {
+        return showNotice("Max 6 players per round!", "info");
+      }
+      const idx = container.children.length + 1;
+      const row = document.createElement("div");
+      row.className = "flex gap-2 items-center";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 20;
+      input.placeholder = `Player ${idx}`;
+      input.value = defaultVal || `Player ${idx}`;
+      input.className = "player-name flex-1 bg-cream border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold focus:outline-none focus:bg-lime/25";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.setAttribute("aria-label", "Remove player");
+      delBtn.className = "brutal-btn bg-white hover:bg-coral hover:text-white w-11 h-11 rounded-xl font-mono font-bold text-sm flex items-center justify-center shrink-0";
+      delBtn.textContent = "✕";
+      delBtn.onclick = () => {
+        if (container.children.length <= 2) {
+          return showNotice("At least 2 players are needed!", "error");
+        }
+        row.remove();
+        [...container.querySelectorAll(".player-name")].forEach((el, i) => {
+          el.placeholder = `Player ${i + 1}`;
+        });
+        updateSeatCounter();
+      };
+
+      row.appendChild(input);
+      row.appendChild(delBtn);
+      container.appendChild(row);
+      updateSeatCounter();
+    }
+
+    function renderPremiseGrid() {
+      const grid = document.getElementById("premiseGrid");
+      grid.innerHTML = "";
+      state.premises.forEach((p, idx) => {
+        const active = idx === state.selectedPremiseIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "brutal-sm bg-ink text-lime rounded-xl px-3 py-2.5 text-left transition"
+          : "brutal-sm bg-cream hover:bg-mango/35 text-ink rounded-xl px-3 py-2.5 text-left transition";
+        btn.innerHTML = `<span class="text-base mr-1">${escapeHtml(p.emoji || "🎲")}</span><span class="font-display font-bold text-xs sm:text-[13px] leading-tight">${escapeHtml(p.name)}</span>`;
+        btn.onclick = () => {
+          state.selectedPremiseIdx = idx;
+          renderPremiseGrid();
+        };
+        grid.appendChild(btn);
+      });
+      const sel = state.premises[state.selectedPremiseIdx];
+      document.getElementById("selectedPremiseEmoji").textContent = sel.emoji || "🎲";
+      document.getElementById("selectedPremiseName").textContent = sel.name;
+      document.getElementById("selectedPremiseDesc").textContent = sel.desc;
+    }
+
+    // =========================================================================
+    // GEMINI API HELPER (gemini-3.5-flash-lite)
+    // =========================================================================
+    async function callGeminiJSON(promptText, timeoutMs = 28000, temperature = 0.95) {
+      const { gemini } = getKeys();
+      if (!gemini) throw new Error("Gemini API key is missing.");
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(gemini)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature
+              }
+            })
+          }
+        );
+        const json = await res.json();
+        if (!res.ok || json.error) {
+          throw new Error(json.error?.message || `Gemini HTTP ${res.status}`);
+        }
+        const raw = (json.candidates?.[0]?.content?.parts?.[0]?.text || "")
+          .replace(/```json|```/gi, "")
+          .trim();
+        if (!raw) throw new Error("Gemini returned an empty response.");
+        return JSON.parse(raw);
+      } catch (err) {
+        if (err.name === "AbortError") throw new Error("Gemini timed out. Try again.");
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // GEMINI FEATURE 1: Generate Brand-New Premise / Vibe on Demand
+    async function generateFreshPremise() {
+      const { gemini, demo } = getKeys();
+      if (demo || !gemini) {
+        showNotice("Add your Gemini API key (and turn off Offline Demo) to invent fresh vibes!", "info");
+        return;
+      }
+      const btn = document.getElementById("aiVibeBtn");
+      btn.disabled = true;
+      btn.textContent = "✨ Cooking vibe…";
+      hideNotice();
+
+      try {
+        const existing = state.premises.map(p => p.name).join(", ");
+        const prompt = `Invent ONE wildly funny, relatable, young-adult party game premise (different from: ${existing}). Keep it clean-chaotic, universally fun (e.g., awkward travel, pop culture, absurd workplaces, chaotic parties, cosmic mishaps), great for generating one hilarious group image.
+Return ONLY valid JSON:
+{
+  "emoji": "single emoji",
+  "name": "3-4 word catchy title",
+  "desc": "short punchy 10-word tagline",
+  "crewVibe": "vivid shared scene setting for honest players (under 10 words)",
+  "decoyVibe": "a slightly different but plausible scene for the Undercover impostor so subtle contradictions happen (under 10 words)",
+  "styleHint": "art/camera aesthetic under 12 words",
+  "slots": [
+    {"role": "2-word role", "prompt": "Funny specific question (may include {TARGET} placeholder in 1-2 slots)", "hint": "short italic tip", "ideas": ["funny idea 1", "funny idea 2", "funny idea 3"]}
+  ]
+}
+Provide exactly 6 varied slots.`;
+
+        const p = await callGeminiJSON(prompt, 20000, 1.0);
+        if (!p.name || !Array.isArray(p.slots) || p.slots.length < 3) {
+          throw new Error("Unexpected vibe format.");
+        }
+        p.id = `ai-${Date.now()}`;
+        // Pad to 6 slots safely if fewer returned
+        while (p.slots.length < 6) {
+          p.slots.push(p.slots[p.slots.length % p.slots.length]);
+        }
+        state.premises.unshift(p);
+        if (state.premises.length > 10) state.premises.pop();
+        state.selectedPremiseIdx = 0;
+        renderPremiseGrid();
+        showNotice(`Fresh vibe unlocked: ${p.emoji || "✨"} ${p.name}!`, "success");
+      } catch (err) {
+        showNotice(`Couldn't invent vibe: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Gemini Fresh Vibe";
+      }
+    }
+
+    // =========================================================================
+    // START GAME & TURN LOOP
+    // =========================================================================
+    function startGame() {
+      hideNotice();
+      const names = [...document.querySelectorAll(".player-name")]
+        .map(el => el.value.trim())
+        .filter(Boolean);
+
+      if (names.length < 2) return showNotice("Enter at least 2 player names!", "error");
+      const lower = new Set(names.map(n => n.toLowerCase()));
+      if (lower.size !== names.length) {
+        return showNotice("Every player needs a unique name so clues & scores match!", "error");
+      }
+
+      const uc = document.getElementById("undercoverToggle").checked;
+      if (uc && names.length < 3) {
+        return showNotice("Undercover Mode needs 3+ players! Turn it off or add a seat.", "error");
+      }
+
+      const { gemini, demo } = getKeys();
+      if (!gemini && !demo) {
+        document.getElementById("settingsDrawer").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return showNotice("Paste your Gemini API key above or turn on Offline Demo!", "error");
+      }
+
+      state.players = names;
+      names.forEach(n => { if (!(n in state.scores)) state.scores[n] = 0; });
+      state.undercoverMode = uc;
+      state.undercoverIdx = uc ? Math.floor(Math.random() * names.length) : -1;
+      state.insideJokes = document.getElementById("insideJokeToggle").checked;
+      state.turnSeconds = parseInt(document.getElementById("timerSelect").value, 10) || 35;
+
+      const slotCount = state.premises[state.selectedPremiseIdx].slots.length;
+      state.assignedOrder = shuffle([...Array(slotCount).keys()]);
+      state.currentPlayerIdx = 0;
+      state.currentTargetMap = {};
+      state.submissions = [];
+      state.clueGuesses = {};
+      state.clueAwarded = {};
+      state.revealed = false;
+      state.undercoverAccusedIdx = -1;
+      state.undercoverVoters = new Set();
+      state.mvpIdx = -1;
+
+      showHandoff();
+    }
+
+    function showHandoff() {
+      const idx = state.currentPlayerIdx;
+      const total = state.players.length;
+      const colors = ["bg-mango", "bg-mint", "bg-lavender", "bg-lime", "bg-coral text-white", "bg-cobalt text-white"];
+      const card = document.getElementById("handoffCard");
+      card.className = `brutal-lg rounded-3xl p-7 sm:p-9 text-center ${colors[idx % colors.length]}`;
+
+      document.getElementById("handoffSeatPill").className = "inline-block bg-white text-ink border-2 border-ink font-mono text-xs font-bold px-3 py-1 rounded-full mb-5";
+      document.getElementById("handoffSeatPill").textContent = `SEAT ${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      document.getElementById("handoffName").textContent = state.players[idx];
+      showScreen("handoff");
+    }
+
+    function getCurrentSlot() {
+      const premise = state.premises[state.selectedPremiseIdx];
+      const slotIdx = state.assignedOrder[state.currentPlayerIdx % state.assignedOrder.length];
+      const base = premise.slots[slotIdx];
+      const me = state.players[state.currentPlayerIdx];
+      const others = state.players.filter(p => p !== me);
+      const target = (state.insideJokes && others.length > 0)
+        ? others[Math.floor(Math.random() * others.length)]
+        : "your friend";
+
+      if (!state.currentTargetMap[state.currentPlayerIdx]) {
+        state.currentTargetMap[state.currentPlayerIdx] = target;
+      }
+      const chosenTarget = state.currentTargetMap[state.currentPlayerIdx];
+      const formattedPrompt = state.insideJokes
+        ? base.prompt.replace(/\{TARGET\}/g, chosenTarget)
+        : base.prompt.replace(/\{TARGET\}/g, "someone here");
+
+      return { ...base, formattedPrompt, targetName: chosenTarget, premise };
+    }
+
+    function showPromptScreen() {
+      const idx = state.currentPlayerIdx;
+      const player = state.players[idx];
+      const isUC = state.undercoverMode && idx === state.undercoverIdx;
+      const slot = getCurrentSlot();
+
+      state.sparksLeft = 2;
+      document.getElementById("aiSparkBtn").textContent = "✨ AI Spark (2)";
+      document.getElementById("aiSparkBtn").disabled = false;
+      document.getElementById("promptPlayerName").textContent = player;
+
+      const banner = document.getElementById("vibeBanner");
+      if (state.undercoverMode) {
+        if (isUC) {
+          banner.className = "border-[2.5px] border-ink rounded-2xl p-3.5 mb-4 bg-coral/20";
+          banner.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="bg-coral text-white border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">🕵️ SECRET VIBE (BLEND IN)</span>
+            </div>
+            <p class="font-display font-extrabold text-base leading-tight">${escapeHtml(slot.premise.decoyVibe)}</p>
+            <p class="text-[11px] font-semibold text-ink/75 mt-1">You might be the Undercover! Fit your clue to THIS vibe without acting sus.</p>
+          `;
+        } else {
+          banner.className = "border-[2.5px] border-ink rounded-2xl p-3.5 mb-4 bg-mint/45";
+          banner.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="bg-ink text-lime font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase">ROUND VIBE</span>
+            </div>
+            <p class="font-display font-extrabold text-base leading-tight">${escapeHtml(slot.premise.crewVibe)}</p>
+            <p class="text-[11px] font-semibold text-ink/75 mt-1">Keep it on-vibe—one player in this room got a decoy!</p>
+          `;
+        }
+      } else {
+        banner.className = "border-[2.5px] border-ink rounded-2xl p-3.5 mb-4 bg-mango/30";
+        banner.innerHTML = `
+          <span class="inline-block bg-ink text-mango font-mono text-[10px] font-bold px-2 py-0.5 rounded uppercase mb-1">${escapeHtml(slot.premise.emoji || "🎬")} ${escapeHtml(slot.premise.name)}</span>
+          <p class="text-xs font-bold">${escapeHtml(slot.premise.crewVibe)}</p>
+        `;
+      }
+
+      document.getElementById("roleTag").textContent = isUC ? "UNDERCOVER SLOT" : slot.role;
+      document.getElementById("rolePrompt").textContent = slot.formattedPrompt;
+      document.getElementById("roleHint").textContent = slot.hint;
+      document.getElementById("promptText").value = "";
+      document.getElementById("charCounter").textContent = "0/120";
+
+      showScreen("prompt");
+
+      // Visual countdown timer
+      let left = state.turnSeconds;
+      const badge = document.getElementById("timerBadge");
+      const bar = document.getElementById("timerBar");
+      const syncTimerUI = () => {
+        badge.textContent = `${left}s`;
+        const pct = Math.max(0, (left / state.turnSeconds) * 100);
+        bar.style.width = `${pct}%`;
+        if (left <= 8) {
+          bar.className = "h-full bg-coral transition-[width] duration-1000 linear";
+          badge.className = "brutal-sm bg-coral text-white font-mono font-bold text-base px-3.5 py-1.5 rounded-xl tabular-nums pulse-urgent";
+        } else if (left <= 15) {
+          bar.className = "h-full bg-mango transition-[width] duration-1000 linear";
+          badge.className = "brutal-sm bg-mango font-mono font-bold text-base px-3.5 py-1.5 rounded-xl tabular-nums";
+        } else {
+          bar.className = "h-full bg-lime transition-[width] duration-1000 linear";
+          badge.className = "brutal-sm bg-lime font-mono font-bold text-base px-3.5 py-1.5 rounded-xl tabular-nums";
+        }
+      };
+      syncTimerUI();
+      clearInterval(state.turnTimer);
+      state.turnTimer = setInterval(() => {
+        left--;
+        syncTimerUI();
+        if (left <= 0) submitPrompt();
+      }, 1000);
+    }
+
+    function fillRandomIdea() {
+      const slot = getCurrentSlot();
+      const pool = slot.ideas || ["a pigeon in tiny sunglasses", "a panicking chef holding a broom"];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const el = document.getElementById("promptText");
+      el.value = pick.slice(0, 120);
+      document.getElementById("charCounter").textContent = `${el.value.length}/120`;
+    }
+
+    // GEMINI FEATURE 2: On-Demand AI Spark Idea
+    async function generateAiSpark() {
+      if (state.sparksLeft <= 0) return;
+      const { gemini, demo } = getKeys();
+      if (demo || !gemini) {
+        fillRandomIdea();
+        return;
+      }
+
+      const btn = document.getElementById("aiSparkBtn");
+      state.sparksLeft--;
+      btn.disabled = true;
+      btn.textContent = "✨ Thinking…";
+
+      try {
+        const slot = getCurrentSlot();
+        const isUC = state.undercoverMode && state.currentPlayerIdx === state.undercoverIdx;
+        const activeVibe = isUC ? slot.premise.decoyVibe : slot.premise.crewVibe;
+        const res = await callGeminiJSON(
+          `Write ONE hilarious, vivid, visual party-game clue (5-12 words max, concrete & draw-able by an image model, NO boring generic words, NO real person names).
+Vibe: "${activeVibe}"
+Slot: "${slot.role}" — "${slot.formattedPrompt}"
+Return ONLY JSON: {"idea": "..."}`,
+          10000,
+          1.05
+        );
+        if (res.idea) {
+          const el = document.getElementById("promptText");
+          el.value = String(res.idea).slice(0, 120);
+          document.getElementById("charCounter").textContent = `${el.value.length}/120`;
+        }
+      } catch (err) {
+        fillRandomIdea();
+      } finally {
+        btn.textContent = `✨ AI Spark (${state.sparksLeft})`;
+        btn.disabled = state.sparksLeft <= 0;
+      }
+    }
+
+    function submitPrompt() {
+      clearInterval(state.turnTimer);
+      const slot = getCurrentSlot();
+      const raw = document.getElementById("promptText").value.trim();
+      const text = raw || (slot.ideas?.[0] || "a suspiciously proud pigeon");
+      const isUC = state.undercoverMode && state.currentPlayerIdx === state.undercoverIdx;
+
+      state.submissions.push({
+        player: state.players[state.currentPlayerIdx],
+        role: isUC ? slot.role : slot.role,
+        prompt: slot.formattedPrompt,
+        text,
+        isUndercover: isUC,
+        targetName: slot.targetName
+      });
+
+      state.currentPlayerIdx++;
+      const more = state.currentPlayerIdx < state.players.length;
+      document.getElementById("lockNextText").textContent = more
+        ? `Passing to ${state.players[state.currentPlayerIdx]}…`
+        : "All clues in! Summoning the AI…";
+      showScreen("lock");
+
+      clearTimeout(state.lockTimeout);
+      state.lockTimeout = setTimeout(() => {
+        if (more) showHandoff();
+        else generateGameRound(false);
+      }, 650);
+    }
+
+    // =========================================================================
+    // IMAGE FETCHING (Authorization Bearer first -> ?key= fallback -> Offline SVG)
+    // =========================================================================
+    async function fetchPollinationsBlobUrl(promptText, seed) {
+      const { poll, model } = getKeys();
+      const encoded = encodeURIComponent(promptText);
+      const base = poll
+        ? `https://gen.pollinations.ai/image/${encoded}?model=${encodeURIComponent(model)}&width=768&height=768&seed=${seed}`
+        : `https://image.pollinations.ai/prompt/${encoded}?width=768&height=768&nologo=true&seed=${seed}`;
+
+      state.imageRawUrl = poll ? `${base}&key=${encodeURIComponent(poll)}` : base;
+
+      const fetchWithTimeout = async (url, headers = {}) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 50000);
+        try {
+          return await fetch(url, { headers, signal: ctrl.signal });
+        } finally {
+          clearTimeout(t);
+        }
+      };
+
+      const checkHttp = async res => {
+        if (!res.ok) {
+          if (res.status === 401) throw new Error("Pollinations rejected your key (401). Double-check it starts with sk_.");
+          if (res.status === 402) throw new Error("Out of Pollinations credit (402). Claim Quests or switch to zimage.");
+          if (res.status === 429) throw new Error("Rate-limited (429). Wait a few seconds and tap Retry.");
+          throw new Error(`Pollinations error (${res.status}). Tap Retry or switch to zimage.`);
+        }
+        const blob = await res.blob();
+        if (!blob.type.startsWith("image/")) {
+          throw new Error("Image host returned non-image data. Tap Retry.");
+        }
+        return URL.createObjectURL(blob);
+      };
+
+      if (poll) {
+        try {
+          // Preferred: Authorization header keeps sk_ out of DOM URLs & logs
+          const res = await fetchWithTimeout(base, { Authorization: `Bearer ${poll}` });
+          state.imageCorsSafe = true;
+          return await checkHttp(res);
+        } catch (err) {
+          // Only retry with ?key= on network/CORS preflight TypeError, NOT HTTP 401/402/429
+          if (err.name === "TypeError") {
+            try {
+              const res2 = await fetchWithTimeout(`${base}&key=${encodeURIComponent(poll)}`);
+              state.imageCorsSafe = true;
+              return await checkHttp(res2);
+            } catch (err2) {
+              if (err2.name !== "TypeError") throw err2;
+              // Final fallback: direct <img> load
+              state.imageCorsSafe = false;
+              return await loadDirectImage(`${base}&key=${encodeURIComponent(poll)}`);
+            }
+          }
+          throw err;
+        }
+      }
+
+      // No key: free classic endpoint (1 image / 45s per IP)
+      try {
+        const res = await fetchWithTimeout(base);
+        state.imageCorsSafe = true;
+        return await checkHttp(res);
+      } catch (err) {
+        if (err.name === "TypeError") {
+          state.imageCorsSafe = false;
+          return await loadDirectImage(base);
+        }
+        throw err;
+      }
+    }
+
+    function loadDirectImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => reject(new Error("Image failed to load. Check your Pollinations key or try zimage."));
+        img.src = url;
+      });
+    }
+
+    // Local Neo-Brutalist Offline Demo Artwork (zero network calls!)
+    function makeOfflineDemoArtwork(premise, headline) {
+      const c = document.createElement("canvas");
+      c.width = 768;
+      c.height = 768;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#FFD60A";
+      ctx.fillRect(0, 0, 768, 768);
+      // comic rays
+      ctx.save();
+      ctx.translate(384, 384);
+      for (let i = 0; i < 16; i++) {
+        ctx.rotate((Math.PI * 2) / 16);
+        ctx.fillStyle = i % 2 === 0 ? "#FF5C77" : "#FFFDF2";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-48, -560);
+        ctx.lineTo(48, -560);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      // center badge
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(88, 128, 600, 520);
+      ctx.fillStyle = "#FFFDF2";
+      ctx.fillRect(76, 116, 600, 520);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#111111";
+      ctx.strokeRect(76, 116, 600, 520);
+      ctx.fillStyle = "#C8FF00";
+      ctx.fillRect(106, 146, 260, 46);
+      ctx.lineWidth = 4;
+      ctx.strokeRect(106, 146, 260, 46);
+      ctx.fillStyle = "#111111";
+      ctx.font = "bold 22px monospace";
+      ctx.fillText("OFFLINE DEMO ART", 122, 177);
+      ctx.font = "96px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(premise.emoji || "🎨", 376, 320);
+      ctx.font = "bold 34px sans-serif";
+      wrapCanvasText(ctx, headline, 376, 405, 510, 42);
+      ctx.font = "bold 20px monospace";
+      ctx.fillStyle = "#3B6BFF";
+      ctx.fillText(`${state.submissions.length} CHAOTIC CLUES MASHED`, 376, 595);
+      return c.toDataURL("image/png");
+    }
+
+    // =========================================================================
+    // GEMINI FEATURE 3: ONE-SHOT ROUND MASTER + IMAGE GENERATION
+    // =========================================================================
+    async function generateGameRound(imageOnly = false) {
+      showScreen("loading");
+      document.getElementById("loadingErrorBox").classList.add("hidden");
+      const { demo, model } = getKeys();
+      const premise = state.premises[state.selectedPremiseIdx];
+
+      const stepG = document.getElementById("stepGemini");
+      const stepI = document.getElementById("stepImage");
+      stepG.className = "flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-mango/45";
+      stepG.lastElementChild.textContent = imageOnly ? "SKIP" : "RUNNING";
+      stepI.className = "flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-cream";
+      stepI.lastElementChild.textContent = "WAIT";
+
+      let qIdx = 0;
+      document.getElementById("loadingQuip").textContent = LOADING_QUIPS[0];
+      clearInterval(state.loadingQuipTimer);
+      state.loadingQuipTimer = setInterval(() => {
+        qIdx = (qIdx + 1) % LOADING_QUIPS.length;
+        document.getElementById("loadingQuip").textContent = LOADING_QUIPS[qIdx];
+      }, 2400);
+
+      try {
+        if (!imageOnly) {
+          if (demo) {
+            const joined = state.submissions.map(s => s.text).join(", ");
+            state.roundData = {
+              image_prompt: `${joined}, ${premise.crewVibe}, ${premise.styleHint}`,
+              headline: `BREAKING: ${premise.name.toUpperCase()} SPIRALS OUT OF CONTROL`,
+              roast: "Bold strategy letting this group unsupervised near a keyboard.",
+              grill_questions: [
+                "Who laughed way too hard while typing their clue?",
+                "If this ended up in the group chat, who is immediately leaving?",
+                "Which clue feels weirdly off-theme—someone's hiding a secret!"
+              ]
+            };
+          } else {
+            const cluePayload = state.submissions.map((s, i) => ({
+              id: i + 1,
+              slot: s.role,
+              clue: s.text,
+              vibe: s.isUndercover ? `DECOY (${premise.decoyVibe})` : `CREW (${premise.crewVibe})`
+            }));
+            const ucNote = state.undercoverMode
+              ? `ONE clue came from a DECOY vibe (${premise.decoyVibe}). Blend its subtle contradiction clearly into the image without making it invisible!`
+              : "";
+
+            const prompt = `You are a hilarious, quick-witted party game host running "${premise.name}" (${premise.crewVibe}).
+Player clues (DO NOT mention player names anywhere):
+${JSON.stringify(cluePayload)}
+
+${ucNote}
+
+Return ONLY valid JSON with these exact keys:
+{
+  "image_prompt": "One punchy 40-65 word image generation prompt. Start IMMEDIATELY with the exact subjects/objects from EVERY single clue prominently visible in the foreground/midground (never omit any clue!). Replace any fictional/player name mentions with visual characters like 'a panicked young friend'. NEVER request readable text, captions, watermarks, or speech bubbles inside the image. End with style: '${premise.styleHint}'.",
+  "headline": "Funny 6-11 word movie title or breaking-news headline roasting this exact chaos (no quotes).",
+  "roast": "One cheeky, witty 10-18 word host roast directed at the group about these clues (clean PG-13 comedy).",
+  "grill_questions": [
+    "Short sharp interrogation question #1 probing a specific weird visual detail in the image.",
+    "Short sharp interrogation question #2 asking suspects to defend why something feels out of place or sus."
+  ]
+}`;
+
+            const data = await callGeminiJSON(prompt, 30000, 0.95);
+            if (!data.image_prompt || !data.headline) {
+              throw new Error("Gemini returned incomplete game data.");
+            }
+            state.roundData = {
+              image_prompt: String(data.image_prompt).trim(),
+              headline: String(data.headline).trim(),
+              roast: String(data.roast || "No words. Truly unhinged.").trim(),
+              grill_questions: Array.isArray(data.grill_questions) && data.grill_questions.length
+                ? data.grill_questions.map(String)
+                : ["Who looked way too guilty handing over the phone?", "Whose sense of humor is screaming right now?"]
+            };
+          }
+          stepG.className = "flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-lime";
+          stepG.lastElementChild.textContent = "DONE ✓";
+        } else {
+          stepG.className = "flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-mint";
+          stepG.lastElementChild.textContent = "KEPT";
+        }
+
+        // Step 2: Generate Artwork
+        stepI.className = "flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-mango/45";
+        stepI.lastElementChild.textContent = demo ? "DRAWING" : model.toUpperCase();
+
+        revokeOldImageUrl();
+        const seed = Math.floor(Math.random() * 999999);
+        if (demo) {
+          await new Promise(r => setTimeout(r, 700));
+          const dataUrl = makeOfflineDemoArtwork(premise, state.roundData.headline);
+          state.imageBlobUrl = null;
+          state.imageRawUrl = dataUrl;
+          state.imageCorsSafe = true;
+          document.getElementById("generatedImage").src = dataUrl;
+        } else {
+          const url = await fetchPollinationsBlobUrl(state.roundData.image_prompt, seed);
+          if (url.startsWith("blob:")) state.imageBlobUrl = url;
+          document.getElementById("generatedImage").src = url;
+        }
+
+        stepI.className = "flex items-center justify-between border-[2.5px] border-ink rounded-xl px-3.5 py-2.5 text-xs font-bold bg-lime";
+        stepI.lastElementChild.textContent = "DONE ✓";
+
+        clearInterval(state.loadingQuipTimer);
+        if (imageOnly) {
+          // Return straight back to reveal screen if re-rolling artwork
+          showScreen("reveal");
+          showNotice("Fresh artwork painted!", "success");
+        } else {
+          state.shuffledIndices = shuffle([...Array(state.submissions.length).keys()]);
+          state.grillIdx = 0;
+          document.getElementById("curtainVibeText").textContent = `${premise.emoji || "🎬"} ${premise.name.toUpperCase()}`;
+          showScreen("curtain");
+        }
+      } catch (err) {
+        clearInterval(state.loadingQuipTimer);
+        document.getElementById("loadingErrorText").textContent = err.message || "Unexpected error.";
+        document.getElementById("loadingErrorBox").classList.remove("hidden");
+      }
+    }
+
+    function rerollArtwork() {
+      generateGameRound(true);
+    }
+
+    // =========================================================================
+    // REVEAL, SHUFFLED CLUE MATCHING, UNDERCOVER & MVP
+    // =========================================================================
+    function openRevealScreen() {
+      const premise = state.premises[state.selectedPremiseIdx];
+      document.getElementById("exhibitVibePill").textContent = `${premise.emoji || ""} ${premise.name}`;
+      document.getElementById("headlineText").textContent = state.roundData.headline;
+      document.getElementById("roastText").textContent = state.roundData.roast;
+      document.getElementById("debugPromptText").textContent = state.roundData.image_prompt;
+      document.getElementById("debugPromptText").classList.add("hidden");
+      document.getElementById("rerollBtn").classList.toggle("hidden", getKeys().demo);
+
+      document.getElementById("grillQuestionText").textContent = state.roundData.grill_questions[0];
+      resetAlibiTimerUI();
+
+      // Buttons & panels
+      document.getElementById("revealAllBtn").classList.remove("hidden");
+      document.getElementById("toScoresBtn").classList.add("hidden");
+      document.getElementById("mvpVoteBox").classList.add("hidden");
+      document.getElementById("matchSubtitle").textContent = "Debate out loud and pin who wrote each clue by elimination. Then hit Reveal!";
+
+      // Clue Matching Board
+      renderClueBoard();
+
+      // Undercover accusation widget
+      const ucBox = document.getElementById("undercoverVoteBox");
+      if (state.undercoverMode) {
+        ucBox.classList.remove("hidden");
+        document.getElementById("realVibeHint").textContent = `"${premise.crewVibe}"`;
+        document.getElementById("undercoverOutcomeBox").classList.add("hidden");
+        renderUndercoverButtons();
+      } else {
+        ucBox.classList.add("hidden");
+      }
+
+      showScreen("reveal");
+      fireConfetti(30);
     }
 
     function togglePromptDebug() {
       document.getElementById("debugPromptText").classList.toggle("hidden");
     }
 
-    function showScreen(id) {
-      state.activeScreen = id;
-      ["lobby", "handoff", "prompt", "loading", "reveal", "scores"].forEach(s => {
-        document.getElementById(`screen-${s}`).classList.add("hidden");
-      });
-      document.getElementById(`screen-${id}`).classList.remove("hidden");
-
-      const stepMap = { lobby: 0, handoff: 1, prompt: 1, loading: 2, reveal: 3, scores: 3 };
-      updateProgressPills(stepMap[id] ?? 0);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function cycleGrillQuestion() {
+      const list = state.roundData?.grill_questions || [];
+      if (!list.length) return;
+      state.grillIdx = (state.grillIdx + 1) % list.length;
+      document.getElementById("grillQuestionText").textContent = list[state.grillIdx];
     }
 
-    function confirmReturnToLobby() {
-      if (state.activeScreen === "lobby") return;
-      clearInterval(state.timer);
-      hideNotice();
-      showScreen("lobby");
+    function resetAlibiTimerUI() {
+      clearInterval(state.alibiTimer);
+      state.alibiRunning = false;
+      document.getElementById("alibiBtn").textContent = "⏱ 15s Defense";
+      document.getElementById("alibiBadge").textContent = "15s";
+      document.getElementById("alibiBar").style.width = "100%";
+      document.getElementById("alibiBar").className = "h-full bg-lime transition-[width] duration-1000 linear";
     }
 
-    function refreshPlayerPlaceholders() {
-      const inputs = document.querySelectorAll(".player-name");
-      inputs.forEach((input, i) => {
-        input.placeholder = `Player ${i + 1}`;
-      });
-    }
-
-    function addPlayerField(defaultVal = "") {
-      const container = document.getElementById("playerInputs");
-      if (container.children.length >= 6) {
-        return showNotice("Maximum 6 players per round.", "error");
+    function toggleAlibiTimer() {
+      if (state.alibiRunning) {
+        resetAlibiTimerUI();
+        return;
       }
-      const idx = container.children.length + 1;
-
-      const row = document.createElement("div");
-      row.className = "flex gap-2 items-center";
-
-      const input = document.createElement("input");
-      input.type = "text";
-      input.placeholder = `Player ${idx}`;
-      input.value = defaultVal || `Player ${idx}`;
-      input.maxLength = 24;
-      input.className = "player-name flex-1 bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-ink";
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.setAttribute("aria-label", "Remove player");
-      delBtn.className = "bg-paper hover:bg-clay-soft border border-rule hover:border-clay/40 text-ink-subtle hover:text-clay-dark w-10 h-10 rounded-md font-mono text-xs transition flex items-center justify-center shrink-0";
-      delBtn.textContent = "✕";
-      delBtn.onclick = () => removeThisPlayer(row);
-
-      row.appendChild(input);
-      row.appendChild(delBtn);
-      container.appendChild(row);
-    }
-
-    function removeThisPlayer(row) {
-      const container = document.getElementById("playerInputs");
-      if (container.children.length <= 2) {
-        return showNotice("At least 2 players are required to start.", "error");
-      }
-      row.remove();
-      refreshPlayerPlaceholders();
-    }
-
-    function startGame() {
-      hideNotice();
-      const rawNames = [...document.querySelectorAll(".player-name")].map(i => i.value.trim()).filter(Boolean);
-      if (rawNames.length < 2) {
-        return showNotice("Enter at least 2 player names before starting.", "error");
-      }
-      const lowerSet = new Set(rawNames.map(n => n.toLowerCase()));
-      if (lowerSet.size !== rawNames.length) {
-        return showNotice("Give each player a unique name so scoring stays clear.", "error");
-      }
-
-      const saboteurMode = document.getElementById("saboteurToggle").checked;
-      if (saboteurMode && rawNames.length < 3) {
-        return showNotice("Secret Saboteur mode needs at least 3 players. Turn it off or add a seat.", "error");
-      }
-
-      const apiKey = (localStorage.getItem("gemini_api_key") || "").trim();
-      const demoMode = localStorage.getItem("demo_mode") === "true";
-      if (!apiKey && !demoMode) {
-        document.getElementById("settingsBox").classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return showNotice("Paste your Gemini API key above or enable Offline demo mode to start.", "error");
-      }
-
-      document.getElementById("settingsBox").classList.add("hidden");
-      state.players = rawNames;
-      rawNames.forEach(p => { if (!(p in state.scores)) state.scores[p] = 0; });
-      state.submissions = [];
-      state.currentPlayerIdx = 0;
-      state.saboteurMode = saboteurMode;
-      state.saboteurIdx = saboteurMode ? Math.floor(Math.random() * rawNames.length) : -1;
-      state.roundTheme = saboteurMode ? THEMES[Math.floor(Math.random() * THEMES.length)] : "";
-      showHandoff();
-    }
-
-    function showHandoff() {
-      document.getElementById("handoffName").textContent = state.players[state.currentPlayerIdx];
-      showScreen("handoff");
-    }
-
-    function showPromptScreen() {
-      const player = state.players[state.currentPlayerIdx];
-      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
-      const role = ROLES[state.currentPlayerIdx % ROLES.length];
-
-      document.getElementById("promptPlayerName").textContent = player;
-      const banner = document.getElementById("themeBanner");
-
-      if (state.saboteurMode) {
-        banner.classList.remove("hidden");
-        if (isSaboteur) {
-          banner.className = "rounded-lg p-4 mb-5 text-xs leading-relaxed border bg-clay-soft/60 border-clay/40 text-clay-dark";
-          banner.innerHTML = `<p class="font-mono text-[10px] uppercase tracking-[0.14em] font-medium mb-1">Hidden Role · Secret Saboteur</p>Everyone else received the theme <strong>“${escapeHtml(state.roundTheme)}”</strong>. Slip in a bold, unexpected twist without making yourself too obvious.`;
-          document.getElementById("roleTitle").textContent = "Your Sabotage Twist";
-          document.getElementById("roleHint").textContent = "e.g., A giant dinosaur gliding overhead";
-        } else {
-          banner.className = "rounded-lg p-4 mb-5 text-xs leading-relaxed border bg-sage border-sage-deep text-ink";
-          banner.innerHTML = `<p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle mb-1">Shared Round Theme</p><strong class="font-serif text-base font-medium text-ink">${escapeHtml(state.roundTheme)}</strong><br/>Keep your clue fitting this setting.`;
-          document.getElementById("roleTitle").textContent = role.title;
-          document.getElementById("roleHint").textContent = role.hint;
+      state.alibiRunning = true;
+      let left = 15;
+      document.getElementById("alibiBtn").textContent = "Stop";
+      clearInterval(state.alibiTimer);
+      state.alibiTimer = setInterval(() => {
+        left--;
+        document.getElementById("alibiBadge").textContent = `${Math.max(0, left)}s`;
+        document.getElementById("alibiBar").style.width = `${Math.max(0, (left / 15) * 100)}%`;
+        if (left <= 5) {
+          document.getElementById("alibiBar").className = "h-full bg-coral transition-[width] duration-1000 linear";
+        } else if (left <= 9) {
+          document.getElementById("alibiBar").className = "h-full bg-mango transition-[width] duration-1000 linear";
         }
-      } else {
-        banner.classList.add("hidden");
-        document.getElementById("roleTitle").textContent = role.title;
-        document.getElementById("roleHint").textContent = role.hint;
-      }
-
-      document.getElementById("promptText").value = "";
-      showScreen("prompt");
-
-      let timeLeft = 30;
-      const badge = document.getElementById("timerBadge");
-      badge.textContent = `${timeLeft}s`;
-      badge.className = "font-mono text-sm font-medium bg-sage text-ink px-3.5 py-1.5 rounded-full border border-sage-deep tabular-nums";
-
-      clearInterval(state.timer);
-      state.timer = setInterval(() => {
-        timeLeft--;
-        badge.textContent = `${timeLeft}s`;
-        if (timeLeft <= 8) {
-          badge.className = "font-mono text-sm font-medium bg-clay-soft text-clay-dark px-3.5 py-1.5 rounded-full border border-clay/40 tabular-nums";
+        if (left <= 0) {
+          clearInterval(state.alibiTimer);
+          state.alibiRunning = false;
+          document.getElementById("alibiBtn").textContent = "↻ Restart 15s";
+          document.getElementById("alibiBadge").textContent = "0s!";
         }
-        if (timeLeft <= 0) submitPrompt();
       }, 1000);
     }
 
-    function submitPrompt() {
-      clearInterval(state.timer);
-      const text = document.getElementById("promptText").value.trim() || "something completely unexpected";
-      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
-      const role = isSaboteur ? "Secret Sabotage" : ROLES[state.currentPlayerIdx % ROLES.length].title;
+    function renderClueBoard() {
+      const board = document.getElementById("clueBoard");
+      board.innerHTML = "";
 
-      state.submissions.push({ player: state.players[state.currentPlayerIdx], role, text, isSaboteur });
+      state.shuffledIndices.forEach((subIdx, pos) => {
+        const sub = state.submissions[subIdx];
+        const card = document.createElement("div");
+        const pinned = state.clueGuesses[subIdx] || "";
+        const correctMatch = state.revealed && pinned === sub.player;
 
-      state.currentPlayerIdx++;
-      if (state.currentPlayerIdx < state.players.length) {
-        showHandoff();
-      } else {
-        generateGameRound();
-      }
-    }
+        card.className = state.revealed
+          ? `border-[2.5px] border-ink rounded-2xl p-3.5 transition ${correctMatch ? "bg-lime/40" : "bg-cream"}`
+          : "border-[2.5px] border-ink rounded-2xl p-3.5 bg-cream";
 
-    async function generateGameRound() {
-      showScreen("loading");
-      const demoMode = localStorage.getItem("demo_mode") === "true";
-      const apiKey = (localStorage.getItem("gemini_api_key") || "").trim();
-      const pollKey = (localStorage.getItem("pollinations_api_key") || "").trim();
-      const pollModel = localStorage.getItem("pollinations_model") || "flux";
-      const numQuestions = state.saboteurMode
-        ? Math.min(2, state.players.length - 1)
-        : Math.min(3, state.players.length);
+        const headerRow = document.createElement("div");
+        headerRow.className = "flex items-start justify-between gap-2 mb-1";
+        headerRow.innerHTML = `
+          <span class="font-mono text-[10px] font-bold bg-white border-2 border-ink px-2 py-0.5 rounded uppercase">
+            #${pos + 1} · ${escapeHtml(sub.role)}
+          </span>
+        `;
 
-      try {
-        let data;
-        if (demoMode) {
-          document.getElementById("loadingStatus").textContent = "Running offline demo mode…";
-          const combined = state.submissions.map(s => s.text).join(", ");
-          const themeSuffix = state.saboteurMode ? `, set during ${state.roundTheme}` : "";
-          const normalSubs = state.submissions.filter(s => !s.isSaboteur);
-          data = {
-            image_prompt: `${combined}${themeSuffix}, bold colorful stylized 3D illustration, every subject large and clearly visible in the foreground`,
-            questions: normalSubs.slice(0, numQuestions).map(s => ({
-              question_text: `Who contributed “${s.text}” (${s.role}) to this scene?`,
-              correct_player: s.player,
-              isSaboteurQ: false
-            }))
-          };
-        } else {
-          document.getElementById("loadingStatus").textContent = "Merging clues with Gemini…";
-          const themeNote = state.saboteurMode ? `Background setting: "${state.roundTheme}".` : "";
-          const systemPrompt = `You are a party game master. Combine ALL player inputs into ONE punchy, direct image generation prompt (25-45 words, no text inside image).
-CRITICAL RULES:
-- START the prompt immediately with the players' exact subjects/objects in the foreground (e.g., "Batman and Superman competing in a MasterChef kitchen..."). Keep the background theme strictly secondary so every player's input (especially the Secret Sabotage) is LARGE and unmistakable.
-- ${themeNote}
-- End with: ", vibrant 3D cartoon illustration style, crisp lighting".
-- Generate ${numQuestions} trivia questions asking which player added a specific visual detail (do NOT ask about the Secret Sabotage input if one exists).
-Inputs: ${JSON.stringify(state.submissions)}
-Return ONLY valid JSON:
-{"image_prompt": "...", "questions": [{"question_text": "Who added the ...?", "correct_player": "ExactPlayerName"}]}`;
-
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: systemPrompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          });
-          const json = await res.json();
-          if (json.error) throw new Error(json.error.message);
-
-          const rawText = (json.candidates?.[0]?.content?.parts?.[0]?.text || "")
-            .replace(/```json|```/gi, "")
-            .trim();
-          data = JSON.parse(rawText);
-          if (!data.image_prompt || !Array.isArray(data.questions)) {
-            throw new Error("Gemini returned an unexpected format. Please try again.");
+        if (state.revealed) {
+          const stamp = document.createElement("span");
+          if (sub.isUndercover) {
+            stamp.className = "stamp bg-coral text-white text-[10px] px-2 py-0.5 rounded";
+            stamp.textContent = "UNDERCOVER";
+          } else if (pinned && correctMatch) {
+            stamp.className = "stamp bg-lime text-ink text-[10px] px-2 py-0.5 rounded";
+            stamp.textContent = "CAUGHT ✓";
+          } else if (pinned) {
+            stamp.className = "stamp bg-mango text-ink text-[10px] px-2 py-0.5 rounded";
+            stamp.textContent = "BLUFFED!";
           }
+          if (stamp.textContent) headerRow.appendChild(stamp);
         }
 
-        if (state.saboteurMode) {
-          const saboteurSub = state.submissions.find(s => s.isSaboteur);
-          data.questions.push({
-            question_text: `Final vote: Who was the Secret Saboteur who disrupted “${state.roundTheme}”?`,
-            correct_player: saboteurSub.player,
-            isSaboteurQ: true
+        const clueEl = document.createElement("p");
+        clueEl.className = "font-display font-bold text-base sm:text-lg leading-snug my-1.5";
+        clueEl.textContent = `“${sub.text}”`;
+
+        card.appendChild(headerRow);
+        card.appendChild(clueEl);
+
+        if (!state.revealed) {
+          const chipsLabel = document.createElement("p");
+          chipsLabel.className = "font-mono text-[10px] font-bold text-ink/55 uppercase mt-2 mb-1";
+          chipsLabel.textContent = pinned ? `Suspect pinned: ${pinned}` : "Tap to pin your group's suspect:";
+          card.appendChild(chipsLabel);
+
+          const chips = document.createElement("div");
+          chips.className = "flex flex-wrap gap-1.5";
+          state.players.forEach(p => {
+            const selected = pinned === p;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = p;
+            b.className = selected
+              ? "border-2 border-ink bg-cobalt text-white font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg"
+              : "border-2 border-ink bg-white hover:bg-mango/50 font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg";
+            b.onclick = () => {
+              state.clueGuesses[subIdx] = selected ? "" : p;
+              renderClueBoard();
+            };
+            chips.appendChild(b);
           });
+          card.appendChild(chips);
+        } else {
+          // Revealed author + individual +100 award toggles
+          const authorRow = document.createElement("div");
+          authorRow.className = "mt-2 pt-2 border-t-2 border-ink/15 flex flex-wrap items-center justify-between gap-2";
+          authorRow.innerHTML = `<span class="text-xs font-bold">Written by <span class="bg-ink text-lime px-1.5 py-0.5 rounded font-mono">${escapeHtml(sub.player)}</span></span>`;
+          if (pinned && pinned !== sub.player) {
+            const wrong = document.createElement("span");
+            wrong.className = "font-mono text-[10px] font-bold text-ink/60";
+            wrong.textContent = `(Pinned: ${pinned})`;
+            authorRow.appendChild(wrong);
+          }
+          card.appendChild(authorRow);
+
+          const scoreRow = document.createElement("div");
+          scoreRow.className = "mt-2 flex flex-wrap items-center gap-1.5";
+          const lbl = document.createElement("span");
+          lbl.className = "font-mono text-[10px] font-bold text-ink/60 mr-1";
+          lbl.textContent = "Guessed right (+100):";
+          scoreRow.appendChild(lbl);
+
+          if (!state.clueAwarded[subIdx]) state.clueAwarded[subIdx] = new Set();
+          state.players.forEach(p => {
+            if (p === sub.player) return;
+            const active = state.clueAwarded[subIdx].has(p);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = active ? `${p} ✓` : p;
+            btn.className = active
+              ? "border-2 border-ink bg-lime text-ink font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg"
+              : "border-2 border-ink bg-white font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg";
+            btn.onclick = () => {
+              if (state.clueAwarded[subIdx].has(p)) {
+                state.clueAwarded[subIdx].delete(p);
+                state.scores[p] -= 100;
+              } else {
+                state.clueAwarded[subIdx].add(p);
+                state.scores[p] += 100;
+              }
+              renderClueBoard();
+            };
+            scoreRow.appendChild(btn);
+          });
+          card.appendChild(scoreRow);
         }
 
-        document.getElementById("loadingStatus").textContent = pollKey
-          ? `Painting with ${pollModel} on Pollinations…`
-          : `Painting with ${pollModel} (no key set)…`;
-
-        const seed = Math.floor(Math.random() * 100000);
-        const encodedPrompt = encodeURIComponent(data.image_prompt);
-        const imgUrl = pollKey
-          ? `https://gen.pollinations.ai/image/${encodedPrompt}?model=${encodeURIComponent(pollModel)}&width=768&height=768&seed=${seed}&key=${encodeURIComponent(pollKey)}`
-          : `https://image.pollinations.ai/prompt/${encodedPrompt}?width=768&height=768&model=${encodeURIComponent(pollModel)}&nologo=true&seed=${seed}`;
-
-        await new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = resolve;
-          img.onerror = () => reject(
-            new Error("Image failed to load. Check your Pollinations sk_ key, Quest balance, or switch the model to zimage in API Keys.")
-          );
-          img.src = imgUrl;
-        });
-
-        state.imageUrl = imgUrl;
-        state.questions = data.questions;
-        state.currentQIdx = 0;
-
-        document.getElementById("generatedImage").src = imgUrl;
-        document.getElementById("scoreArtThumb").src = imgUrl;
-        document.getElementById("downloadImgBtn").href = imgUrl;
-        document.getElementById("debugPromptText").textContent = data.image_prompt;
-        document.getElementById("debugPromptText").classList.add("hidden");
-        renderQuestion();
-        showScreen("reveal");
-      } catch (err) {
-        showScreen("lobby");
-        showNotice(err.message || "Something went wrong while generating the round.", "error");
-      }
+        board.appendChild(card);
+      });
     }
 
-    function renderQuestion() {
-      const q = state.questions[state.currentQIdx];
-      const num = String(state.currentQIdx + 1).padStart(2, "0");
-      const total = String(state.questions.length).padStart(2, "0");
-
-      document.getElementById("qCounter").textContent = `Question ${num} / ${total}`;
-      const badge = document.getElementById("qBadge");
-      badge.textContent = q.isSaboteurQ ? "Final Saboteur Vote" : "Discuss & Point";
-      badge.className = q.isSaboteurQ
-        ? "font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-clay-soft text-clay-dark font-medium"
-        : "font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-sage text-ink";
-
-      document.getElementById("questionText").textContent = q.question_text;
-      document.getElementById("voteInstruction").classList.remove("hidden");
-      document.getElementById("revealAnswerBox").classList.add("hidden");
-      document.getElementById("revealBtn").classList.remove("hidden");
-      document.getElementById("nextQBtn").classList.add("hidden");
-    }
-
-    function revealAnswer() {
-      const q = state.questions[state.currentQIdx];
-      state.saboteurWon = false;
-
-      document.getElementById("voteInstruction").classList.add("hidden");
-      document.getElementById("revealLabel").textContent = q.isSaboteurQ ? "The Secret Saboteur was" : "Written by";
-      document.getElementById("correctPlayerName").textContent = q.correct_player;
-
-      const sabWinBtn = document.getElementById("saboteurWinBtn");
-      sabWinBtn.classList.toggle("hidden", !q.isSaboteurQ);
-      sabWinBtn.className = `${q.isSaboteurQ ? "" : "hidden "}mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-clay/50 bg-clay-soft/60 text-clay-dark hover:bg-clay-soft transition`;
-
-      const box = document.getElementById("scorerButtons");
+    function renderUndercoverButtons() {
+      const box = document.getElementById("undercoverSuspectBtns");
       box.innerHTML = "";
-      state.players.forEach(p => {
-        if (p === q.correct_player) return;
+      state.players.forEach((p, idx) => {
+        const picked = state.undercoverAccusedIdx === idx;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = p;
-        btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium border border-rule bg-surface text-ink-muted hover:border-ink/40 transition";
-        let active = false;
+        btn.textContent = picked ? `🚨 ${p}` : p;
+        btn.className = picked
+          ? "brutal-sm bg-ink text-coral font-mono text-xs font-bold px-3.5 py-2 rounded-xl"
+          : "brutal-sm bg-white hover:bg-coral/25 font-mono text-xs font-bold px-3.5 py-2 rounded-xl";
         btn.onclick = () => {
-          active = !active;
-          state.scores[p] = (state.scores[p] || 0) + (active ? 100 : -100);
-          btn.className = active
-            ? "px-3.5 py-1.5 rounded-full text-xs font-medium border border-ink bg-ink text-white transition"
-            : "px-3.5 py-1.5 rounded-full text-xs font-medium border border-rule bg-surface text-ink-muted hover:border-ink/40 transition";
+          state.undercoverAccusedIdx = picked ? -1 : idx;
+          renderUndercoverButtons();
+          if (state.revealed) applyUndercoverScoring();
         };
         box.appendChild(btn);
       });
-
-      document.getElementById("revealAnswerBox").classList.remove("hidden");
-      document.getElementById("revealBtn").classList.add("hidden");
-      const nextBtn = document.getElementById("nextQBtn");
-      nextBtn.classList.remove("hidden");
-      nextBtn.innerHTML = state.currentQIdx < state.questions.length - 1
-        ? `<span>Next question</span><span>→</span>`
-        : `<span>View the ledger</span><span class="font-mono text-xs opacity-80">↘</span>`;
     }
 
-    function toggleSaboteurWin() {
-      const q = state.questions[state.currentQIdx];
-      const btn = document.getElementById("saboteurWinBtn");
-      state.saboteurWon = !state.saboteurWon;
-      state.scores[q.correct_player] = (state.scores[q.correct_player] || 0) + (state.saboteurWon ? 200 : -200);
-      btn.className = state.saboteurWon
-        ? "mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-ink bg-ink text-white transition"
-        : "mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-clay/50 bg-clay-soft/60 text-clay-dark hover:bg-clay-soft transition";
-    }
+    function applyUndercoverScoring() {
+      // Undo previous automatic undercover escape bonus before recalculating
+      const ucSub = state.submissions[state.undercoverIdx];
+      if (!ucSub) return;
+      if (state.lastUcEscapeAwarded) {
+        state.scores[state.lastUcEscapeAwarded] -= 250;
+        state.lastUcEscapeAwarded = null;
+      }
+      const outcome = document.getElementById("undercoverOutcomeBox");
+      outcome.classList.remove("hidden");
 
-    function nextQuestion() {
-      state.currentQIdx++;
-      if (state.currentQIdx < state.questions.length) {
-        renderQuestion();
+      const caught = state.undercoverAccusedIdx === state.undercoverIdx;
+      const premise = state.premises[state.selectedPremiseIdx];
+
+      if (caught) {
+        outcome.innerHTML = `
+          <p class="font-display font-extrabold text-lg text-ink mb-1">✅ BUSTED! ${escapeHtml(ucSub.player)} was the Undercover!</p>
+          <p class="text-xs font-medium text-ink/75 mb-2">Their secret decoy vibe was <b>“${escapeHtml(premise.decoyVibe)}”</b>. Tap who caught them (+150 pts):</p>
+          <div id="ucVoterBtns" class="flex flex-wrap gap-1.5"></div>
+        `;
+        const vb = document.getElementById("ucVoterBtns");
+        state.players.forEach(p => {
+          if (p === ucSub.player) return;
+          const active = state.undercoverVoters.has(p);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = active ? `${p} ✓` : p;
+          b.className = active
+            ? "border-2 border-ink bg-lime font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg"
+            : "border-2 border-ink bg-cream font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg";
+          b.onclick = () => {
+            if (state.undercoverVoters.has(p)) {
+              state.undercoverVoters.delete(p);
+              state.scores[p] -= 150;
+            } else {
+              state.undercoverVoters.add(p);
+              state.scores[p] += 150;
+            }
+            applyUndercoverScoring();
+          };
+          vb.appendChild(b);
+        });
       } else {
-        showScores();
+        // Clear any voter awards if host switched accusation to an innocent
+        state.undercoverVoters.forEach(p => { state.scores[p] -= 150; });
+        state.undercoverVoters.clear();
+        state.scores[ucSub.player] += 250;
+        state.lastUcEscapeAwarded = ucSub.player;
+        const accusedName = state.undercoverAccusedIdx >= 0 ? state.players[state.undercoverAccusedIdx] : "nobody";
+        outcome.innerHTML = `
+          <p class="font-display font-extrabold text-lg text-coral mb-1">😈 ESCAPED! ${escapeHtml(ucSub.player)} fooled everyone!</p>
+          <p class="text-xs font-semibold text-ink/80">You accused <b>${escapeHtml(accusedName)}</b>. Real impostor's decoy was <b>“${escapeHtml(premise.decoyVibe)}”</b>. <b>+250 pts</b> awarded to ${escapeHtml(ucSub.player)}!</p>
+        `;
       }
     }
 
-    function renderLeaderboard() {
+    function renderMvpButtons() {
+      const box = document.getElementById("mvpBtns");
+      box.innerHTML = "";
+      state.submissions.forEach((sub, idx) => {
+        const active = state.mvpIdx === idx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "brutal-sm bg-ink text-mango font-mono text-[11px] font-bold px-3 py-2 rounded-xl text-left"
+          : "brutal-sm bg-white hover:bg-mango/40 font-mono text-[11px] font-bold px-3 py-2 rounded-xl text-left";
+        btn.textContent = `${active ? "👑 " : ""}${sub.player}: “${sub.text.slice(0, 26)}${sub.text.length > 26 ? "…" : ""}”`;
+        btn.onclick = () => {
+          if (state.mvpIdx !== -1) {
+            state.scores[state.submissions[state.mvpIdx].player] -= 150;
+          }
+          if (state.mvpIdx === idx) {
+            state.mvpIdx = -1;
+          } else {
+            state.mvpIdx = idx;
+            state.scores[sub.player] += 150;
+          }
+          renderMvpButtons();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function revealTruth() {
+      state.revealed = true;
+      state.lastUcEscapeAwarded = null;
+      clearInterval(state.alibiTimer);
+      state.alibiRunning = false;
+
+      document.getElementById("matchSubtitle").textContent = "Truth is out! Tap everyone who guessed right on each card, then crown the MVP below.";
+      document.getElementById("revealAllBtn").classList.add("hidden");
+      document.getElementById("toScoresBtn").classList.remove("hidden");
+      document.getElementById("mvpVoteBox").classList.remove("hidden");
+
+      renderClueBoard();
+      renderMvpButtons();
+      if (state.undercoverMode) {
+        applyUndercoverScoring();
+      }
+      fireConfetti(60);
+    }
+
+    // =========================================================================
+    // LEDGER & SHAREABLE CANVAS MEME CARD (1080 x 1350)
+    // =========================================================================
+    function showScores() {
+      state.roundCount++;
+      const premise = state.premises[state.selectedPremiseIdx];
+
+      // Leaderboard
       const sorted = state.players
-        .map(name => [name, state.scores[name] || 0])
+        .map(p => [p, state.scores[p] || 0])
         .sort((a, b) => b[1] - a[1]);
 
       document.getElementById("leaderboard").innerHTML = sorted.map(([name, pts], i) => `
-        <div class="flex items-center justify-between gap-3 px-4 py-3.5 rounded-lg border ${i === 0 ? "bg-sage border-sage-deep" : "bg-paper border-rule"}">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] shrink-0 ${i === 0 ? "bg-clay-soft text-clay-dark font-medium" : "bg-surface border border-rule text-ink-subtle"}">
-              ${String(i + 1).padStart(2, "0")}
+        <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl border-[2.5px] border-ink ${i === 0 ? "bg-lime" : "bg-cream"}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg border-2 border-ink bg-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+              ${i === 0 ? "👑" : `#${i + 1}`}
             </span>
-            <span class="font-serif text-lg text-ink truncate">${escapeHtml(name)}</span>
+            <span class="font-display font-extrabold text-lg truncate">${escapeHtml(name)}</span>
           </div>
-          <span class="font-mono text-sm text-ink tabular-nums shrink-0">${pts} pts</span>
+          <span class="font-mono font-bold text-base tabular-nums shrink-0">${pts} pts</span>
         </div>
       `).join("");
+
+      // Full Clue Reveal Summary
+      document.getElementById("roundVibeSummary").textContent = state.undercoverMode
+        ? `Crew vibe: “${premise.crewVibe}” · Undercover decoy: “${premise.decoyVibe}”`
+        : `Round vibe: “${premise.crewVibe}”`;
+
+      document.getElementById("fullRevealList").innerHTML = state.submissions.map((s, idx) => `
+        <div class="border-2 border-ink rounded-xl px-3.5 py-2.5 ${s.isUndercover ? "bg-coral/20" : "bg-cream"}">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-0.5">
+            <span class="font-display font-extrabold text-sm">${escapeHtml(s.player)} ${state.mvpIdx === idx ? "👑 MVP" : ""}</span>
+            <span class="font-mono text-[10px] font-bold uppercase ${s.isUndercover ? "bg-coral text-white" : "bg-white"} border border-ink px-1.5 py-0.5 rounded">
+              ${s.isUndercover ? "UNDERCOVER" : escapeHtml(s.role)}
+            </span>
+          </div>
+          <p class="text-xs font-semibold text-ink/85">“${escapeHtml(s.text)}”</p>
+        </div>
+      `).join("");
+
+      // Native mobile share button support check
+      const canShare = Boolean(navigator.share && navigator.canShare);
+      document.getElementById("shareMemeBtn").classList.toggle("hidden", !canShare);
+
+      renderMemeCard();
+      showScreen("scores");
+      fireConfetti(75);
     }
 
-    function showScores() {
-      renderLeaderboard();
-      showScreen("scores");
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text).split(/\s+/);
+      let line = "";
+      let curY = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, curY);
+          line = words[i];
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, curY);
+      return curY + lineHeight;
+    }
+
+    function renderMemeCard() {
+      const canvas = document.getElementById("memeCanvas");
+      const ctx = canvas.getContext("2d");
+      const includeAuthors = document.getElementById("memeShowAuthors").checked;
+      const premise = state.premises[state.selectedPremiseIdx];
+
+      canvas.width = 1080;
+      canvas.height = includeAuthors ? 1420 : 1280;
+
+      // Dotted cream background
+      ctx.fillStyle = "#FFFDF2";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(17,17,17,0.12)";
+      for (let x = 20; x < canvas.width; x += 36) {
+        for (let y = 20; y < canvas.height; y += 36) {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Header pills
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(66, 48, 250, 56);
+      ctx.fillStyle = "#C8FF00";
+      ctx.fillRect(60, 42, 250, 56);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#111111";
+      ctx.strokeRect(60, 42, 250, 56);
+      ctx.fillStyle = "#111111";
+      ctx.font = "800 30px 'Bricolage Grotesque', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("PLOTTWIST AI", 82, 81);
+
+      // Vibe sticker right
+      ctx.font = "bold 22px 'JetBrains Mono', monospace";
+      const vibeTxt = `${premise.name.toUpperCase()}`;
+      const vw = Math.min(540, ctx.measureText(vibeTxt).width + 44);
+      ctx.fillStyle = "#FFD60A";
+      ctx.fillRect(1020 - vw, 46, vw, 50);
+      ctx.strokeRect(1020 - vw, 46, vw, 50);
+      ctx.fillStyle = "#111111";
+      ctx.fillText(vibeTxt.slice(0, 26), 1020 - vw + 22, 79);
+
+      // Image frame with hard shadow
+      const imgSize = 900;
+      const ix = 90, iy = 132;
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(ix + 16, iy + 16, imgSize, imgSize);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(ix, iy, imgSize, imgSize);
+      ctx.lineWidth = 7;
+      ctx.strokeRect(ix, iy, imgSize, imgSize);
+
+      const imgEl = document.getElementById("generatedImage");
+      if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+        try {
+          ctx.drawImage(imgEl, ix + 16, iy + 16, imgSize - 32, imgSize - 32);
+          ctx.lineWidth = 5;
+          ctx.strokeRect(ix + 16, iy + 16, imgSize - 32, imgSize - 32);
+        } catch { /* handled on export */ }
+      }
+
+      // Headline strip
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(90, 1066, 900, 100);
+      ctx.fillStyle = "#C8FF00";
+      ctx.font = "bold 20px 'JetBrains Mono', monospace";
+      ctx.fillText("BREAKING PLOT TWIST", 118, 1098);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 32px 'Bricolage Grotesque', sans-serif";
+      const headline = (state.roundData?.headline || "").slice(0, 56);
+      ctx.fillText(headline, 118, 1142);
+
+      // Roast line
+      ctx.fillStyle = "#FF5C77";
+      ctx.fillRect(90, 1178, 900, 68);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#111111";
+      ctx.strokeRect(90, 1178, 900, 68);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 24px 'Space Grotesk', sans-serif";
+      ctx.fillText((state.roundData?.roast || "").slice(0, 64), 116, 1221);
+
+      if (includeAuthors) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(90, 1264, 900, 118);
+        ctx.strokeRect(90, 1264, 900, 118);
+        ctx.fillStyle = "#111111";
+        ctx.font = "bold 21px 'JetBrains Mono', monospace";
+        const lineSummary = state.submissions
+          .map(s => `${s.player}${s.isUndercover ? "*" : ""}: "${s.text.slice(0, 22)}"`)
+          .join("  •  ");
+        wrapCanvasText(ctx, lineSummary, 114, 1306, 852, 32);
+      }
+
+      document.getElementById("memeFallbackNote").classList.toggle("hidden", state.imageCorsSafe);
+    }
+
+    function downloadMemeCard() {
+      if (!state.imageCorsSafe) {
+        const a = document.createElement("a");
+        a.href = state.imageRawUrl;
+        a.download = "plottwist-scene.jpg";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.click();
+        return;
+      }
+      try {
+        const canvas = document.getElementById("memeCanvas");
+        const link = document.createElement("a");
+        link.download = `plottwist-${Date.now()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showNotice("Meme card downloaded!", "success");
+      } catch {
+        document.getElementById("memeFallbackNote").classList.remove("hidden");
+        const a = document.createElement("a");
+        a.href = state.imageRawUrl;
+        a.download = "plottwist-scene.jpg";
+        a.target = "_blank";
+        a.click();
+      }
+    }
+
+    async function shareMemeCard() {
+      try {
+        const canvas = document.getElementById("memeCanvas");
+        canvas.toBlob(async blob => {
+          if (!blob) return downloadMemeCard();
+          const file = new File([blob], "plottwist-meme.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "PlotTwist AI",
+              text: state.roundData?.headline || "Look what our group created!"
+            });
+          } else {
+            downloadMemeCard();
+          }
+        }, "image/png");
+      } catch {
+        downloadMemeCard();
+      }
     }
 
     function resetScores() {
       Object.keys(state.scores).forEach(k => { state.scores[k] = 0; });
-      renderLeaderboard();
-      showNotice("All player scores reset to 0.");
+      state.roundCount = 0;
+      const sorted = state.players.map(p => [p, 0]);
+      document.getElementById("leaderboard").innerHTML = sorted.map(([name, pts], i) => `
+        <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl border-[2.5px] border-ink bg-cream">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg border-2 border-ink bg-white font-mono text-xs font-bold flex items-center justify-center shrink-0">#${i + 1}</span>
+            <span class="font-display font-extrabold text-lg truncate">${escapeHtml(name)}</span>
+          </div>
+          <span class="font-mono font-bold text-base tabular-nums shrink-0">${pts} pts</span>
+        </div>
+      `).join("");
+      showNotice("All scores wiped to 0!", "info");
     }
 
-    function resetToLobby() {
+    function nextRoundKeepSquad() {
+      clearAllTimers();
       hideNotice();
+      // Rotate to next premise automatically for freshness
+      state.selectedPremiseIdx = (state.selectedPremiseIdx + 1) % state.premises.length;
+      renderPremiseGrid();
+      updateLaunchReadiness();
       showScreen("lobby");
+    }
+
+    // =========================================================================
+    // MINI CONFETTI BURST (pure canvas, zero libraries)
+    // =========================================================================
+    function fireConfetti(count = 45) {
+      const c = document.getElementById("confettiCanvas");
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ["#C8FF00", "#FF5C77", "#3B6BFF", "#FFD60A", "#7CF7B4"];
+      const parts = Array.from({ length: count }, () => ({
+        x: Math.random() * c.width,
+        y: -15 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 6,
+        size: 7 + Math.random() * 8,
+        rot: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      const tick = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 95) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      };
+      requestAnimationFrame(tick);
     }
   </script>
 </body>

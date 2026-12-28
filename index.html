@@ -2,486 +2,453 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PlotTwist AI — Party Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>PlotTwist AI — A Social Deduction Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: "#F8F7F2",
+            surface: "#FFFFFF",
+            sage: "#E7EFE6",
+            "sage-deep": "#D4E2D2",
+            ink: "#1D322E",
+            "ink-hover": "#152522",
+            "ink-muted": "#56635F",
+            "ink-subtle": "#78837F",
+            clay: "#C57359",
+            "clay-soft": "#F3DCD3",
+            "clay-dark": "#974B34",
+            rule: "#E3E0D6"
+          },
+          fontFamily: {
+            serif: ['"Newsreader"', "Georgia", "serif"],
+            sans: ['"Inter"', "system-ui", "sans-serif"],
+            mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
-    .fade-in { animation: fadeIn 0.25s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    body {
+      background-color: #F8F7F2;
+      color: #1D322E;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .arch-card {
+      border-radius: 999px 999px 14px 14px;
+    }
+    .editorial-ring {
+      background:
+        radial-gradient(circle at center, transparent 58%, rgba(212, 226, 210, 0.55) 58.5%, rgba(212, 226, 210, 0.55) 59.3%, transparent 59.8%);
+    }
+    .soft-pulse {
+      animation: softPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-white min-h-dvh flex flex-col items-center justify-center p-4 font-sans">
+<body class="min-h-dvh font-sans text-ink antialiased selection:bg-clay-soft selection:text-ink">
 
-  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl">
-    
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-5">
-      <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
-        PlotTwist AI
-      </h1>
-      <button onclick="toggleSettings()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-full text-slate-300">
-        ⚙️ API Key
+  <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 sm:py-10">
+
+    <!-- Compact Persistent Header -->
+    <header class="flex items-center justify-between gap-4 pb-5">
+      <button onclick="confirmReturnToLobby()" class="text-left group focus:outline-none">
+        <span class="font-serif text-xl sm:text-2xl tracking-tight text-ink">
+          PlotTwist <span class="italic text-clay">AI</span>
+        </span>
       </button>
-    </div>
 
-    <!-- Collapsible API Settings -->
-    <div id="settingsBox" class="hidden mb-5 p-3.5 bg-slate-950 rounded-2xl border border-slate-800 text-sm fade-in">
-      <label class="block text-slate-400 text-xs mb-1">Gemini API Key (Saved only on this device)</label>
-      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm mb-2 focus:outline-none focus:border-cyan-400" />
-      <div class="flex items-center justify-between">
-        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-          <input id="demoModeToggle" type="checkbox" class="accent-fuchsia-500" />
-          Offline Demo Mode (No Key)
-        </label>
-        <button onclick="saveSettings()" class="bg-cyan-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">Save</button>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Step pills (visible during active rounds) -->
+        <div id="topProgress" class="hidden sm:flex items-center gap-1.5 mr-2">
+          <span id="dot-1" class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink transition">01</span>
+          <span id="dot-2" class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink transition">02</span>
+          <span id="dot-3" class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink transition">03</span>
+        </div>
+
+        <button onclick="toggleSettings()" class="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-full border border-rule bg-surface/80 hover:border-ink/40 text-ink-muted hover:text-ink transition">
+          API Keys
+        </button>
       </div>
+    </header>
+
+    <!-- Inline Editorial Notice Banner -->
+    <div id="noticeBox" class="hidden mb-6 px-4 py-3 rounded-lg border text-sm flex items-start justify-between gap-3 fade-in">
+      <span id="noticeText"></span>
+      <button onclick="hideNotice()" class="font-mono text-xs opacity-70 hover:opacity-100 shrink-0">✕</button>
     </div>
 
-    <!-- SCREEN 1: LOBBY -->
-    <div id="screen-lobby" class="fade-in">
-      <p class="text-slate-400 text-sm mb-4">Pass the phone around. Everyone adds one chaotic ingredient. AI blends it into one image—guess who wrote what!</p>
-      
-      <div id="playerInputs" class="space-y-2.5 mb-3"></div>
-
-      <button onclick="addPlayerField()" class="w-full bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-xs font-semibold mb-4">
-        + Add Player (2–6 Players)
-      </button>
-
-      <!-- Optional Saboteur Mode Toggle -->
-      <label class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl p-3.5 mb-5 cursor-pointer">
+    <!-- Collapsible API Settings Drawer -->
+    <section id="settingsBox" class="hidden mb-8 bg-surface border border-rule rounded-xl p-5 sm:p-6 fade-in">
+      <div class="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-rule">
         <div>
-          <p class="text-sm font-bold text-amber-400">🕵️ Secret Saboteur Mode</p>
-          <p class="text-xs text-slate-400">Optional (3+ players). 1 player secretly ruins the theme.</p>
+          <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-subtle mb-1">Local Configuration</p>
+          <h2 class="font-serif text-2xl text-ink">Connection keys<span class="text-clay">.</span></h2>
+          <p class="text-xs text-ink-muted mt-1">Stored solely in this browser’s local storage. Avoid entering secret keys on shared devices.</p>
         </div>
-        <input id="saboteurToggle" type="checkbox" class="w-5 h-5 accent-amber-400" />
-      </label>
-
-      <button onclick="startGame()" class="w-full bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-slate-950 font-extrabold py-3.5 rounded-2xl text-base shadow-lg active:scale-95 transition">
-        Start Round 🚀
-      </button>
-    </div>
-
-    <!-- SCREEN 2: PASS PHONE HANDOFF -->
-    <div id="screen-handoff" class="hidden text-center py-8 fade-in">
-      <div class="text-4xl mb-3">📱</div>
-      <p class="text-slate-400 text-sm uppercase tracking-wider mb-1">Pass the phone to</p>
-      <h2 id="handoffName" class="text-3xl font-black text-cyan-400 mb-6">Player</h2>
-      <p class="text-xs text-slate-500 mb-6">Make sure nobody else is peeking!</p>
-      <button onclick="showPromptScreen()" class="w-full bg-cyan-400 text-slate-950 font-extrabold py-3.5 rounded-2xl text-base active:scale-95 transition">
-        I'm Ready 👀
-      </button>
-    </div>
-
-    <!-- SCREEN 3: PROMPT INPUT -->
-    <div id="screen-prompt" class="hidden fade-in">
-      <div class="flex justify-between items-center mb-3">
-        <span id="promptPlayerName" class="text-sm font-bold text-fuchsia-400">Player</span>
-        <span id="timerBadge" class="bg-slate-800 text-cyan-400 font-mono font-bold px-3 py-1 rounded-full text-sm">30s</span>
+        <button onclick="toggleSettings()" class="font-mono text-xs text-ink-subtle hover:text-ink px-2 py-1">Close ✕</button>
       </div>
 
-      <!-- Theme / Saboteur Banner (Only shown if Saboteur Mode is ON) -->
-      <div id="themeBanner" class="hidden rounded-2xl p-3 mb-3 text-xs border"></div>
-
-      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
-        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Your Secret Role</p>
-        <h3 id="roleTitle" class="text-lg font-bold text-white mb-1">The Main Character</h3>
-        <p id="roleHint" class="text-xs text-slate-400">e.g., A depressed penguin in a tuxedo</p>
-      </div>
-
-      <textarea id="promptText" rows="3" placeholder="Type your idea here..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-sm mb-4 focus:outline-none focus:border-fuchsia-500"></textarea>
-
-      <button onclick="submitPrompt()" class="w-full bg-fuchsia-500 text-white font-bold py-3.5 rounded-2xl active:scale-95 transition">
-        Lock It In 🔒
-      </button>
-    </div>
-
-    <!-- SCREEN 4: COOKING / LOADING -->
-    <div id="screen-loading" class="hidden text-center py-12 fade-in">
-      <div class="w-12 h-12 border-4 border-fuchsia-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <h2 class="text-xl font-bold mb-1">AI is cooking...</h2>
-      <p id="loadingStatus" class="text-xs text-slate-400">Blending your terrible ideas into art...</p>
-    </div>
-
-    <!-- SCREEN 5: REVEAL & VOTE -->
-    <div id="screen-reveal" class="hidden fade-in">
-      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 mb-4 aspect-square">
-        <img id="generatedImage" src="" alt="AI Mashup" class="w-full h-full object-cover" />
-      </div>
-
-      <div id="questionCard" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
-        <div class="flex justify-between text-xs text-slate-400 mb-1">
-          <span id="qCounter">Question 1 of 3</span>
-          <span id="qBadge" class="text-cyan-400 font-semibold">🗣️ Discuss & Point</span>
+      <div class="grid sm:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="apiKeyInput" class="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle mb-1.5">
+            Gemini API Key <span class="normal-case tracking-normal text-ink-muted">(Text & trivia)</span>
+          </label>
+          <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="w-full bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-ink" />
         </div>
-        <h3 id="questionText" class="text-base font-bold leading-snug mb-1.5">Who added the...?</h3>
-        <p id="voteInstruction" class="text-xs text-slate-400">Count 3-2-1 out loud and point at who you suspect, then tap Reveal!</p>
+
+        <div>
+          <label for="pollinationsKeyInput" class="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle mb-1.5">
+            Pollinations Secret Key <span class="normal-case tracking-normal text-ink-muted">(Images)</span>
+          </label>
+          <input id="pollinationsKeyInput" type="password" autocomplete="off" placeholder="sk_..." class="w-full bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-ink" />
+        </div>
       </div>
 
-      <div id="revealAnswerBox" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3.5 mb-4 text-center fade-in">
-        <p id="revealLabel" class="text-xs text-emerald-300">It was written by</p>
-        <p id="correctPlayerName" class="text-xl font-black text-emerald-400 mb-2">Player</p>
-        <p id="scorerHint" class="text-xs text-slate-300 mb-2">Tap everyone who pointed at the right person (+100 pts):</p>
-        <div id="scorerButtons" class="flex flex-wrap gap-2 justify-center"></div>
-        <button id="saboteurWinBtn" onclick="toggleSaboteurWin()" class="hidden mt-3 w-full py-2 rounded-xl text-xs font-bold bg-slate-800 border border-amber-500/50 text-amber-400 transition">
-          🕵️ Saboteur Fooled Everyone! (+200 pts)
+      <div class="grid sm:grid-cols-2 gap-4 items-center pt-1">
+        <div>
+          <label for="pollModelSelect" class="block font-mono text-[11px] uppercase tracking-wider text-ink-subtle mb-1.5">
+            Pollinations Image Model
+          </label>
+          <select id="pollModelSelect" class="w-full bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink focus:outline-none focus:border-ink">
+            <option value="flux">flux — Higher scene detail</option>
+            <option value="zimage">zimage — Z-Image Turbo (stretches credit)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 sm:pt-6">
+          <label class="flex items-center gap-2.5 text-sm text-ink-muted cursor-pointer select-none">
+            <input id="demoModeToggle" type="checkbox" class="w-4 h-4 accent-ink rounded" />
+            Offline demo mode
+          </label>
+
+          <button onclick="saveSettings()" class="bg-ink hover:bg-ink-hover text-white text-sm font-medium px-5 py-2.5 rounded-md transition">
+            Save settings →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: EDITORIAL LOBBY & HERO           -->
+    <!-- ========================================== -->
+    <main id="screen-lobby" class="fade-in">
+
+      <!-- Hero Band (mirrors Claim Atlas calm editorial structure) -->
+      <section class="grid md:grid-cols-[1.25fr_0.85fr] gap-10 md:gap-8 items-center pt-4 sm:pt-8 pb-10 sm:pb-14">
+        <div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-5">
+            A Playful Way to Bluff &amp; Reveal
+          </p>
+          <h1 class="font-serif text-[3.1rem] leading-[1.02] sm:text-[4.25rem] tracking-[-0.02em] text-ink mb-6">
+            Every frame has<br />
+            <span class="italic text-clay">a twist.</span>
+          </h1>
+          <p class="text-base sm:text-[1.05rem] leading-relaxed text-ink-muted max-w-md mb-8">
+            Pass the phone around, slip in one unexpected clue, and let AI weave every idea into a single picture. Discuss out loud and vote on who wrote what.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-5">
+            <button onclick="scrollToDesk()" class="bg-ink hover:bg-ink-hover text-white text-sm font-medium px-6 py-3.5 rounded-md transition inline-flex items-center gap-3 active:scale-[0.99]">
+              <span>Open the desk</span>
+              <span class="font-mono text-xs opacity-80">↘</span>
+            </button>
+            <button onclick="toggleSettings()" class="text-sm font-medium text-ink hover:text-clay transition inline-flex items-center gap-1.5">
+              <span>Configure keys</span>
+              <span>→</span>
+            </button>
+          </div>
+          <p class="font-sans text-xs text-ink-subtle mt-5">
+            Built for friend groups, quick demos, and loud guesses.
+          </p>
+        </div>
+
+        <!-- Right Arched Emblem -->
+        <div class="hidden md:flex flex-col items-center justify-center relative py-4">
+          <div class="w-72 h-72 rounded-full border border-rule/80 flex items-center justify-center relative editorial-ring">
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-subtle absolute -top-3 right-0 bg-paper px-2">
+              The Round Map / 001
+            </span>
+            <div class="w-48 pt-10 pb-6 px-6 bg-sage border border-sage-deep arch-card text-center shadow-[0_8px_24px_-16px_rgba(29,50,46,0.22)]">
+              <p class="font-serif text-[1.45rem] text-ink leading-snug mb-5">“The scene”</p>
+              <div class="w-full h-px bg-ink/10 mb-5"></div>
+              <div class="flex items-center justify-center gap-2 mb-4">
+                <span class="w-8 h-8 rounded-full bg-sage-deep/90 text-ink font-mono text-[11px] flex items-center justify-center">01</span>
+                <span class="w-8 h-8 rounded-full bg-clay-soft text-clay-dark font-mono text-[11px] flex items-center justify-center font-medium">02</span>
+                <span class="w-8 h-8 rounded-full bg-sage-deep/90 text-ink font-mono text-[11px] flex items-center justify-center">03</span>
+              </div>
+              <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-subtle">
+                Write → Blend → Guess
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subtle Horizontal Rule -->
+      <div class="border-t border-rule pt-8 sm:pt-10" id="gameDesk">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-2">
+              Your Pass-and-Play Workspace
+            </p>
+            <h2 class="font-serif text-3xl sm:text-[2.3rem] leading-tight text-ink">
+              The game desk<span class="text-clay">.</span>
+            </h2>
+          </div>
+
+          <span id="deskPrivacyPill" class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle border border-rule bg-surface/60 px-3.5 py-1.5 rounded-full">
+            Pass &amp; Play · Local Keys
+          </span>
+        </div>
+
+        <!-- 3-Column Editorial Desk Grid -->
+        <div class="grid md:grid-cols-[1.2fr_1fr_0.95fr] gap-5 items-stretch">
+
+          <!-- Card 01: Players -->
+          <div class="bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">01 / The Players</span>
+              <span class="font-mono text-[10px] text-ink-subtle">2–6 seats</span>
+            </div>
+
+            <div id="playerInputs" class="space-y-2.5 mb-4 flex-1"></div>
+
+            <button type="button" onclick="addPlayerField()" class="w-full border border-dashed border-rule hover:border-ink/40 bg-paper/50 hover:bg-paper text-ink-muted hover:text-ink py-2.5 rounded-md font-mono text-[11px] uppercase tracking-wider transition">
+              + Add player
+            </button>
+          </div>
+
+          <!-- Card 02: Mode & Twist -->
+          <div class="bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle mb-4">02 / The Mode</p>
+
+              <label class="flex items-start justify-between gap-4 p-4 rounded-lg border border-rule bg-paper/70 hover:border-clay/50 cursor-pointer transition mb-4">
+                <div>
+                  <p class="font-serif text-lg text-ink leading-snug mb-1">Secret Saboteur</p>
+                  <p class="text-xs leading-relaxed text-ink-muted">
+                    Optional (3+ players). Everyone builds around one quiet theme while one hidden saboteur slips in a disaster.
+                  </p>
+                </div>
+                <input id="saboteurToggle" type="checkbox" class="mt-1 w-4 h-4 accent-clay shrink-0 cursor-pointer" />
+              </label>
+
+              <div class="space-y-2.5 pt-2 border-t border-rule/80">
+                <div class="flex items-start gap-2.5 text-xs text-ink-muted">
+                  <span class="font-mono text-[10px] text-clay mt-0.5">01</span>
+                  <span>Each player gets 30 seconds and a secret role so nothing overlaps.</span>
+                </div>
+                <div class="flex items-start gap-2.5 text-xs text-ink-muted">
+                  <span class="font-mono text-[10px] text-clay mt-0.5">02</span>
+                  <span>Debate out loud, count 3–2–1, and point before tapping Reveal.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 03: Launch & Status -->
+          <div class="bg-surface border border-rule rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle mb-4">03 / Readiness</p>
+
+              <ul class="space-y-2.5 text-xs mb-6">
+                <li class="flex items-center justify-between py-2 border-b border-rule/70">
+                  <span class="text-ink-muted">Gemini text key</span>
+                  <span id="statusGemini" class="font-mono text-[11px] text-clay-dark">Not set</span>
+                </li>
+                <li class="flex items-center justify-between py-2 border-b border-rule/70">
+                  <span class="text-ink-muted">Pollinations key</span>
+                  <span id="statusPoll" class="font-mono text-[11px] text-clay-dark">Not set</span>
+                </li>
+                <li class="flex items-center justify-between py-2 border-b border-rule/70">
+                  <span class="text-ink-muted">Image model</span>
+                  <span id="statusModel" class="font-mono text-[11px] text-ink">flux</span>
+                </li>
+                <li class="flex items-center justify-between py-2">
+                  <span class="text-ink-muted">Mode</span>
+                  <span id="statusMode" class="font-mono text-[11px] text-ink">Live AI</span>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <button onclick="startGame()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 px-5 rounded-md transition flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                <span>Start the round</span>
+                <span class="font-mono text-xs opacity-80">↘</span>
+              </button>
+              <p class="text-[11px] text-ink-subtle text-center mt-3">
+                No accounts. No saved prompts on our side.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: PASS PHONE HANDOFF               -->
+    <!-- ========================================== -->
+    <section id="screen-handoff" class="hidden max-w-md mx-auto pt-8 sm:pt-12 pb-10 fade-in">
+      <div class="bg-sage border border-sage-deep arch-card px-8 pt-14 pb-10 text-center">
+        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-3">
+          Pass the phone to
+        </p>
+        <h2 id="handoffName" class="font-serif text-4xl sm:text-5xl text-ink leading-tight mb-4 break-words">
+          Player
+        </h2>
+        <div class="w-16 h-px bg-ink/15 mx-auto mb-5"></div>
+        <p class="text-sm text-ink-muted mb-8">
+          Make sure nobody else is peeking at the screen.
+        </p>
+
+        <button onclick="showPromptScreen()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 px-6 rounded-md transition inline-flex items-center justify-center gap-2 active:scale-[0.99]">
+          <span>I am ready</span>
+          <span>→</span>
         </button>
       </div>
+    </section>
 
-      <button id="revealBtn" onclick="revealAnswer()" class="w-full bg-cyan-400 text-slate-950 font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
-        Reveal Answer 🎭
-      </button>
-      <button id="nextQBtn" onclick="nextQuestion()" class="hidden w-full bg-fuchsia-500 text-white font-extrabold py-3.5 rounded-2xl active:scale-95 transition">
-        Next Question ➡️
-      </button>
-    </div>
+    <!-- ========================================== -->
+    <!-- SCREEN 3: PROMPT INPUT                     -->
+    <!-- ========================================== -->
+    <section id="screen-prompt" class="hidden max-w-lg mx-auto pt-4 sm:pt-8 pb-10 fade-in">
+      <div class="bg-surface border border-rule rounded-xl p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-rule">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-0.5">Active Turn</p>
+            <p id="promptPlayerName" class="font-serif text-2xl text-ink leading-tight">Player</p>
+          </div>
+          <span id="timerBadge" class="font-mono text-sm font-medium bg-sage text-ink px-3.5 py-1.5 rounded-full border border-sage-deep tabular-nums">
+            30s
+          </span>
+        </div>
 
-    <!-- SCREEN 6: SCOREBOARD -->
-    <div id="screen-scores" class="hidden fade-in">
-      <h2 class="text-2xl font-black text-center mb-4">🏆 Round Results</h2>
-      <div id="leaderboard" class="space-y-2 mb-5"></div>
-      <div class="flex gap-2">
-        <a id="downloadImgBtn" download="plottwist-ai.jpg" href="#" target="_blank" class="flex-1 text-center bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-sm font-bold">
-          💾 Save Art
-        </a>
-        <button onclick="resetToLobby()" class="flex-1 bg-gradient-to-r from-fuchsia-500 to-cyan-500 text-slate-950 py-3 rounded-xl text-sm font-extrabold">
-          Play Again 🔄
+        <!-- Optional Theme / Saboteur Banner -->
+        <div id="themeBanner" class="hidden rounded-lg p-4 mb-5 text-xs leading-relaxed border"></div>
+
+        <div class="bg-paper border border-rule rounded-lg p-4 mb-5">
+          <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-1">Your Secret Role</p>
+          <h3 id="roleTitle" class="font-serif text-xl text-ink mb-1">The Main Character</h3>
+          <p id="roleHint" class="font-serif italic text-sm text-ink-muted">e.g., A dramatic pigeon wearing sunglasses</p>
+        </div>
+
+        <label for="promptText" class="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-2">
+          Your clue
+        </label>
+        <textarea id="promptText" rows="3" placeholder="Type one clear, vivid detail..." class="w-full bg-paper border border-rule rounded-md p-3.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 mb-5 focus:outline-none focus:border-ink resize-none"></textarea>
+
+        <button onclick="submitPrompt()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 rounded-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
+          <span>Lock in clue</span>
+          <span class="font-mono text-xs opacity-80">↘</span>
         </button>
       </div>
-    </div>
+    </section>
 
-  </div>
-
-  <script>
-    const ROLES = [
-      { title: "The Main Character", hint: "e.g., A dramatic pigeon wearing sunglasses" },
-      { title: "The Location", hint: "e.g., Inside a crowded local train" },
-      { title: "The Chaotic Action", hint: "e.g., Aggressively frying samosas" },
-      { title: "The Weird Object", hint: "e.g., Holding a glowing lightsaber" },
-      { title: "The Art Style / Vibe", hint: "e.g., 1980s retro movie poster" },
-      { title: "The Plot Twist", hint: "e.g., Aliens watching from the background" }
-    ];
-
-    const THEMES = [
-      "A peaceful royal wedding",
-      "A quiet sunlit library",
-      "A luxury tropical beach picnic",
-      "A serious corporate boardroom meeting",
-      "A cozy mountain coffee shop",
-      "A formal red-carpet awards night"
-    ];
-
-    let state = {
-      players: [],
-      scores: {},
-      submissions: [],
-      currentPlayerIdx: 0,
-      timer: null,
-      questions: [],
-      currentQIdx: 0,
-      imageUrl: "",
-      saboteurMode: false,
-      saboteurIdx: -1,
-      roundTheme: "",
-      saboteurWon: false
-    };
-
-    window.onload = () => {
-      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
-      document.getElementById("demoModeToggle").checked = localStorage.getItem("demo_mode") === "true";
-      addPlayerField("Player 1");
-      addPlayerField("Player 2");
-      addPlayerField("Player 3");
-    };
-
-    function toggleSettings() {
-      document.getElementById("settingsBox").classList.toggle("hidden");
-    }
-
-    function saveSettings() {
-      localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInput").value.trim());
-      localStorage.setItem("demo_mode", document.getElementById("demoModeToggle").checked);
-      toggleSettings();
-    }
-
-    function showScreen(id) {
-      ["lobby", "handoff", "prompt", "loading", "reveal", "scores"].forEach(s => {
-        document.getElementById(`screen-${s}`).classList.add("hidden");
-      });
-      document.getElementById(`screen-${id}`).classList.remove("hidden");
-    }
-
-    function addPlayerField(defaultVal = "") {
-      const container = document.getElementById("playerInputs");
-      if (container.children.length >= 6) return alert("Maximum 6 players!");
-      const idx = container.children.length + 1;
-
-      const row = document.createElement("div");
-      row.className = "flex gap-2 items-center";
-      row.innerHTML = `
-        <input type="text" placeholder="Player ${idx} Name" value="${defaultVal || `Player ${idx}`}" class="player-name flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-fuchsia-500" />
-        <button type="button" onclick="removeThisPlayer(this)" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white w-11 h-11 rounded-xl font-bold text-sm transition flex items-center justify-center">✕</button>
-      `;
-      container.appendChild(row);
-    }
-
-    function removeThisPlayer(btn) {
-      const container = document.getElementById("playerInputs");
-      if (container.children.length <= 2) {
-        return alert("At least 2 players are required!");
-      }
-      btn.parentElement.remove();
-    }
-
-    function startGame() {
-      const inputs = [...document.querySelectorAll(".player-name")].map(i => i.value.trim()).filter(Boolean);
-      if (inputs.length < 2) return alert("Enter at least 2 player names!");
-
-      const saboteurMode = document.getElementById("saboteurToggle").checked;
-      if (saboteurMode && inputs.length < 3) {
-        return alert("Secret Saboteur Mode needs at least 3 players! Turn it off or add another player.");
-      }
-
-      const apiKey = localStorage.getItem("gemini_api_key");
-      const demoMode = localStorage.getItem("demo_mode") === "true";
-      if (!apiKey && !demoMode) {
-        toggleSettings();
-        return alert("Paste your free Gemini API key or enable Offline Demo Mode first!");
-      }
-
-      state.players = inputs;
-      inputs.forEach(p => { if (!(p in state.scores)) state.scores[p] = 0; });
-      state.submissions = [];
-      state.currentPlayerIdx = 0;
-      state.saboteurMode = saboteurMode;
-      state.saboteurIdx = saboteurMode ? Math.floor(Math.random() * inputs.length) : -1;
-      state.roundTheme = saboteurMode ? THEMES[Math.floor(Math.random() * THEMES.length)] : "";
-      showHandoff();
-    }
-
-    function showHandoff() {
-      document.getElementById("handoffName").innerText = state.players[state.currentPlayerIdx];
-      showScreen("handoff");
-    }
-
-    function showPromptScreen() {
-      const player = state.players[state.currentPlayerIdx];
-      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
-      const role = ROLES[state.currentPlayerIdx % ROLES.length];
-
-      document.getElementById("promptPlayerName").innerText = player;
-      const banner = document.getElementById("themeBanner");
-
-      if (state.saboteurMode) {
-        banner.classList.remove("hidden");
-        if (isSaboteur) {
-          banner.className = "rounded-2xl p-3 mb-3 text-xs border bg-amber-950/60 border-amber-500/50 text-amber-200";
-          banner.innerHTML = `<p class="font-extrabold text-amber-400 mb-0.5">🕵️ YOU ARE THE SECRET SABOTEUR!</p>Everyone else's theme is <b>"${state.roundTheme}"</b>. Sneak a bizarre disaster into the scene without making it obvious it was you!`;
-          document.getElementById("roleTitle").innerText = "Your Sabotage Twist";
-          document.getElementById("roleHint").innerText = "e.g., A giant T-Rex crashing through the ceiling";
-        } else {
-          banner.className = "rounded-2xl p-3 mb-3 text-xs border bg-cyan-950/40 border-cyan-500/30 text-cyan-200";
-          banner.innerHTML = `<p class="font-bold text-cyan-400">🎨 Round Theme: ${state.roundTheme}</p>Keep your prompt fitting this theme!`;
-          document.getElementById("roleTitle").innerText = role.title;
-          document.getElementById("roleHint").innerText = role.hint;
-        }
-      } else {
-        banner.classList.add("hidden");
-        document.getElementById("roleTitle").innerText = role.title;
-        document.getElementById("roleHint").innerText = role.hint;
-      }
-
-      document.getElementById("promptText").value = "";
-      showScreen("prompt");
-
-      let timeLeft = 30;
-      document.getElementById("timerBadge").innerText = `${timeLeft}s`;
-      clearInterval(state.timer);
-      state.timer = setInterval(() => {
-        timeLeft--;
-        document.getElementById("timerBadge").innerText = `${timeLeft}s`;
-        if (timeLeft <= 0) submitPrompt();
-      }, 1000);
-    }
-
-    function submitPrompt() {
-      clearInterval(state.timer);
-      const text = document.getElementById("promptText").value.trim() || "something completely random";
-      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
-      const role = isSaboteur ? "Secret Sabotage" : ROLES[state.currentPlayerIdx % ROLES.length].title;
-
-      state.submissions.push({ player: state.players[state.currentPlayerIdx], role, text, isSaboteur });
-
-      state.currentPlayerIdx++;
-      if (state.currentPlayerIdx < state.players.length) {
-        showHandoff();
-      } else {
-        generateGameRound();
-      }
-    }
-
-    async function generateGameRound() {
-      showScreen("loading");
-      const demoMode = localStorage.getItem("demo_mode") === "true";
-      const apiKey = localStorage.getItem("gemini_api_key");
-      const numQuestions = state.saboteurMode ? Math.min(2, state.players.length - 1) : Math.min(3, state.players.length);
-
-      try {
-        let data;
-        if (demoMode) {
-          document.getElementById("loadingStatus").innerText = "Running Offline Demo Mode...";
-          const combined = state.submissions.map(s => s.text).join(", ");
-          const themePrefix = state.saboteurMode ? `${state.roundTheme} featuring ` : "";
-          const normalSubs = state.submissions.filter(s => !s.isSaboteur);
-          data = {
-            image_prompt: `Vibrant Pixar-style illustration of ${themePrefix}${combined}, every element large and clearly visible in the foreground, dramatic lighting, highly detailed`,
-            questions: normalSubs.slice(0, numQuestions).map(s => ({
-              question_text: `Who contributed "${s.text}" (${s.role}) to this scene?`,
-              correct_player: s.player,
-              isSaboteurQ: false
-            }))
-          };
-        } else {
-          document.getElementById("loadingStatus").innerText = "Merging prompts with Gemini...";
-          const themeNote = state.saboteurMode ? `The base theme is "${state.roundTheme}", but one player is a Secret Saboteur trying to ruin it.` : "";
-          const systemPrompt = `You are a party game master. ${themeNote}
-Combine ALL player inputs into ONE vivid, funny, cohesive image generation prompt (50-70 words, no text inside image).
-CRITICAL RULES:
-- Every single player's input (especially the Secret Sabotage!) MUST be LARGE, prominent, and clearly visible in the foreground or midground—never hidden in the distance or omitted.
-- Use a bold, clear, colorful illustration style (like Pixar or vibrant digital art) so every detail stands out immediately.
-- Then generate ${numQuestions} trivia questions asking which player added a specific visual detail (do NOT ask about the Secret Sabotage input if there is one).
-Inputs: ${JSON.stringify(state.submissions)}
-Return ONLY valid JSON:
-{"image_prompt": "...", "questions": [{"question_text": "Who added the ...?", "correct_player": "ExactPlayerName"}]}`;
-
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: systemPrompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          });
-          const json = await res.json();
-          if (json.error) throw new Error(json.error.message);
-          data = JSON.parse(json.candidates[0].content.parts[0].text);
-        }
-
-        if (state.saboteurMode) {
-          const saboteurSub = state.submissions.find(s => s.isSaboteur);
-          data.questions.push({
-            question_text: `🕵️ FINAL VOTE: Who was the Secret Saboteur who ruined "${state.roundTheme}"?`,
-            correct_player: saboteurSub.player,
-            isSaboteurQ: true
-          });
-        }
-
-        document.getElementById("loadingStatus").innerText = "Painting the AI mashup with Flux...";
-        const seed = Math.floor(Math.random() * 100000);
-        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(data.image_prompt)}?width=768&height=768&model=flux&nologo=true&seed=${seed}`;
-
-        await new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = imgUrl;
-        });
-
-        state.imageUrl = imgUrl;
-        state.questions = data.questions;
-        state.currentQIdx = 0;
-
-        document.getElementById("generatedImage").src = imgUrl;
-        document.getElementById("downloadImgBtn").href = imgUrl;
-        renderQuestion();
-        showScreen("reveal");
-      } catch (err) {
-        alert("Oops! " + err.message);
-        showScreen("lobby");
-      }
-    }
-
-    function renderQuestion() {
-      const q = state.questions[state.currentQIdx];
-      document.getElementById("qCounter").innerText = `Question ${state.currentQIdx + 1} of ${state.questions.length}`;
-      document.getElementById("qBadge").innerText = q.isSaboteurQ ? "🕵️ Final Saboteur Vote" : "🗣️ Discuss & Point";
-      document.getElementById("qBadge").className = q.isSaboteurQ ? "text-amber-400 font-bold" : "text-cyan-400 font-semibold";
-      document.getElementById("questionText").innerText = q.question_text;
-      document.getElementById("voteInstruction").classList.remove("hidden");
-
-      document.getElementById("revealAnswerBox").classList.add("hidden");
-      document.getElementById("revealBtn").classList.remove("hidden");
-      document.getElementById("nextQBtn").classList.add("hidden");
-    }
-
-    function revealAnswer() {
-      const q = state.questions[state.currentQIdx];
-      state.saboteurWon = false;
-
-      document.getElementById("voteInstruction").classList.add("hidden");
-      document.getElementById("revealLabel").innerText = q.isSaboteurQ ? "🕵️ The Secret Saboteur was" : "It was written by";
-      document.getElementById("correctPlayerName").innerText = q.correct_player;
-
-      const sabWinBtn = document.getElementById("saboteurWinBtn");
-      sabWinBtn.classList.toggle("hidden", !q.isSaboteurQ);
-      sabWinBtn.classList.remove("bg-amber-400", "text-slate-950");
-      sabWinBtn.classList.add("bg-slate-800", "text-amber-400");
-
-      const box = document.getElementById("scorerButtons");
-      box.innerHTML = "";
-      state.players.forEach(p => {
-        if (p === q.correct_player) return;
-        const btn = document.createElement("button");
-        btn.innerText = p;
-        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 border border-slate-700 transition";
-        btn.onclick = () => {
-          const active = btn.classList.toggle("bg-emerald-500");
-          btn.classList.toggle("text-slate-950", active);
-          state.scores[p] += active ? 100 : -100;
-        };
-        box.appendChild(btn);
-      });
-
-      document.getElementById("revealAnswerBox").classList.remove("hidden");
-      document.getElementById("revealBtn").classList.add("hidden");
-      document.getElementById("nextQBtn").classList.remove("hidden");
-      document.getElementById("nextQBtn").innerText = state.currentQIdx < state.questions.length - 1 ? "Next Question ➡️" : "See Scores 🏆";
-    }
-
-    function toggleSaboteurWin() {
-      const q = state.questions[state.currentQIdx];
-      const btn = document.getElementById("saboteurWinBtn");
-      state.saboteurWon = !state.saboteurWon;
-      state.scores[q.correct_player] += state.saboteurWon ? 200 : -200;
-      btn.classList.toggle("bg-amber-400", state.saboteurWon);
-      btn.classList.toggle("text-slate-950", state.saboteurWon);
-      btn.classList.toggle("bg-slate-800", !state.saboteurWon);
-      btn.classList.toggle("text-amber-400", !state.saboteurWon);
-    }
-
-    function nextQuestion() {
-      state.currentQIdx++;
-      if (state.currentQIdx < state.questions.length) {
-        renderQuestion();
-      } else {
-        showScores();
-      }
-    }
-
-    function showScores() {
-      const sorted = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
-      document.getElementById("leaderboard").innerHTML = sorted.map(([name, pts], i) => `
-        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 px-4 py-3 rounded-2xl">
-          <span class="font-bold">${i === 0 ? "👑 " : ""}${name}</span>
-          <span class="text-cyan-400 font-mono font-bold">${pts} pts</span>
+    <!-- ========================================== -->
+    <!-- SCREEN 4: COMPOSING / LOADING              -->
+    <!-- ========================================== -->
+    <section id="screen-loading" class="hidden max-w-md mx-auto pt-12 pb-16 text-center fade-in">
+      <div class="w-28 h-28 rounded-full border border-sage-deep bg-sage/60 mx-auto mb-6 flex items-center justify-center soft-pulse">
+        <div class="w-12 h-12 rounded-full border border-clay/50 bg-clay-soft flex items-center justify-center">
+          <span class="font-mono text-[11px] text-clay-dark font-medium">02</span>
         </div>
-      `).join("");
-      showScreen("scores");
-    }
+      </div>
+      <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-2">Compiling the clues</p>
+      <h2 class="font-serif text-3xl text-ink mb-2">Setting the <span class="italic text-clay">scene…</span></h2>
+      <p id="loadingStatus" class="text-sm text-ink-muted">Blending every input into one cohesive image.</p>
+    </section>
 
-    function resetToLobby() {
-      showScreen("lobby");
-    }
-  </script>
-</body>
-</html>
+    <!-- ========================================== -->
+    <!-- SCREEN 5: REVEAL & VERBAL VOTE             -->
+    <!-- ========================================== -->
+    <section id="screen-reveal" class="hidden pt-4 sm:pt-6 pb-10 fade-in">
+      <div class="grid md:grid-cols-[1.08fr_0.92fr] gap-6 items-start">
+
+        <!-- Framed Print Column -->
+        <div>
+          <div class="bg-surface border border-rule rounded-xl p-3 sm:p-4">
+            <div class="relative rounded-md overflow-hidden bg-paper border border-rule/80 aspect-square">
+              <img id="generatedImage" src="" alt="AI Mashup Scene" class="w-full h-full object-cover" />
+            </div>
+            <div class="flex items-center justify-between pt-3 px-0.5">
+              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">Exhibit / Round Mashup</span>
+              <button onclick="togglePromptDebug()" class="font-mono text-[10px] uppercase tracking-wider text-ink-muted hover:text-clay transition">
+                View AI prompt
+              </button>
+            </div>
+            <p id="debugPromptText" class="hidden text-xs leading-relaxed text-ink-muted bg-paper border border-rule rounded-md p-3 mt-3"></p>
+          </div>
+        </div>
+
+        <!-- Question & Voting Desk Column -->
+        <div class="bg-surface border border-rule rounded-xl p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-rule">
+            <span id="qCounter" class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">Question 01 / 03</span>
+            <span id="qBadge" class="font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-sage text-ink">
+              Discuss &amp; Point
+            </span>
+          </div>
+
+          <h3 id="questionText" class="font-serif text-2xl sm:text-[1.7rem] leading-snug text-ink mb-3">
+            Who added the…?
+          </h3>
+          <p id="voteInstruction" class="text-sm leading-relaxed text-ink-muted mb-6">
+            Talk it over, count <span class="font-mono text-xs text-ink">3–2–1</span> out loud, and point at who you suspect—then reveal the author.
+          </p>
+
+          <!-- Revealed Author Panel -->
+          <div id="revealAnswerBox" class="hidden bg-paper border border-rule rounded-lg p-5 mb-6 text-center fade-in">
+            <p id="revealLabel" class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle mb-1">
+              Written by
+            </p>
+            <p id="correctPlayerName" class="font-serif text-3xl text-ink italic mb-4 break-words">Player</p>
+            <div class="w-full h-px bg-rule mb-4"></div>
+            <p id="scorerHint" class="text-xs text-ink-muted mb-3">
+              Tap everyone who pointed accurately (+100 pts):
+            </p>
+            <div id="scorerButtons" class="flex flex-wrap gap-2 justify-center"></div>
+
+            <button id="saboteurWinBtn" onclick="toggleSaboteurWin()" class="hidden mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-clay/50 bg-clay-soft/60 text-clay-dark hover:bg-clay-soft transition">
+              Saboteur fooled everyone (+200 pts)
+            </button>
+          </div>
+
+          <button id="revealBtn" onclick="revealAnswer()" class="w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 rounded-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
+            <span>Reveal author</span>
+            <span class="font-mono text-xs opacity-80">↘</span>
+          </button>
+          <button id="nextQBtn" onclick="nextQuestion()" class="hidden w-full bg-ink hover:bg-ink-hover text-white text-sm font-medium py-3.5 rounded-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
+            <span>Next question</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 6: SCOREBOARD                       -->
+    <!-- ========================================== -->
+    <section id="screen-scores" class="hidden max-w-2xl mx-auto pt-4 sm:pt-8 pb-10 fade-in">
+      <div class="bg-surface border border-rule rounded-xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-rule">
+          <div>
+            <p class="font-mono

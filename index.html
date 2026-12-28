@@ -112,15 +112,16 @@
       <div id="questionCard" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4">
         <div class="flex justify-between text-xs text-slate-400 mb-1">
           <span id="qCounter">Question 1 of 3</span>
-          <span id="qBadge" class="text-cyan-400">Group Vote</span>
+          <span id="qBadge" class="text-cyan-400 font-semibold">🗣️ Discuss & Point</span>
         </div>
-        <h3 id="questionText" class="text-base font-bold leading-snug">Who added the...?</h3>
+        <h3 id="questionText" class="text-base font-bold leading-snug mb-1.5">Who added the...?</h3>
+        <p id="voteInstruction" class="text-xs text-slate-400">Count 3-2-1 out loud and point at who you suspect, then tap Reveal!</p>
       </div>
 
       <div id="revealAnswerBox" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-2xl p-3.5 mb-4 text-center fade-in">
         <p id="revealLabel" class="text-xs text-emerald-300">It was written by</p>
         <p id="correctPlayerName" class="text-xl font-black text-emerald-400 mb-2">Player</p>
-        <p id="scorerHint" class="text-xs text-slate-300 mb-2">Tap everyone who guessed right (+100 pts):</p>
+        <p id="scorerHint" class="text-xs text-slate-300 mb-2">Tap everyone who pointed at the right person (+100 pts):</p>
         <div id="scorerButtons" class="flex flex-wrap gap-2 justify-center"></div>
         <button id="saboteurWinBtn" onclick="toggleSaboteurWin()" class="hidden mt-3 w-full py-2 rounded-xl text-xs font-bold bg-slate-800 border border-amber-500/50 text-amber-400 transition">
           🕵️ Saboteur Fooled Everyone! (+200 pts)
@@ -188,7 +189,6 @@
     window.onload = () => {
       document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
       document.getElementById("demoModeToggle").checked = localStorage.getItem("demo_mode") === "true";
-      // Initialize 3 generic players
       addPlayerField("Player 1");
       addPlayerField("Player 2");
       addPlayerField("Player 3");
@@ -334,7 +334,7 @@
           const themePrefix = state.saboteurMode ? `${state.roundTheme} featuring ` : "";
           const normalSubs = state.submissions.filter(s => !s.isSaboteur);
           data = {
-            image_prompt: `Funny cinematic illustration of ${themePrefix}${combined}, vibrant colors, highly detailed`,
+            image_prompt: `Vibrant Pixar-style illustration of ${themePrefix}${combined}, every element large and clearly visible in the foreground, dramatic lighting, highly detailed`,
             questions: normalSubs.slice(0, numQuestions).map(s => ({
               question_text: `Who contributed "${s.text}" (${s.role}) to this scene?`,
               correct_player: s.player,
@@ -345,8 +345,11 @@
           document.getElementById("loadingStatus").innerText = "Merging prompts with Gemini...";
           const themeNote = state.saboteurMode ? `The base theme is "${state.roundTheme}", but one player is a Secret Saboteur trying to ruin it.` : "";
           const systemPrompt = `You are a party game master. ${themeNote}
-Combine ALL player inputs into ONE vivid, funny, cohesive image generation prompt (under 40 words, no text inside image).
-Then generate ${numQuestions} trivia questions asking which player added a specific visual detail (do NOT ask about the Secret Sabotage input if there is one).
+Combine ALL player inputs into ONE vivid, funny, cohesive image generation prompt (50-70 words, no text inside image).
+CRITICAL RULES:
+- Every single player's input (especially the Secret Sabotage!) MUST be LARGE, prominent, and clearly visible in the foreground or midground—never hidden in the distance or omitted.
+- Use a bold, clear, colorful illustration style (like Pixar or vibrant digital art) so every detail stands out immediately.
+- Then generate ${numQuestions} trivia questions asking which player added a specific visual detail (do NOT ask about the Secret Sabotage input if there is one).
 Inputs: ${JSON.stringify(state.submissions)}
 Return ONLY valid JSON:
 {"image_prompt": "...", "questions": [{"question_text": "Who added the ...?", "correct_player": "ExactPlayerName"}]}`;
@@ -373,9 +376,9 @@ Return ONLY valid JSON:
           });
         }
 
-        document.getElementById("loadingStatus").innerText = "Painting the AI mashup...";
+        document.getElementById("loadingStatus").innerText = "Painting the AI mashup with Flux...";
         const seed = Math.floor(Math.random() * 100000);
-        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(data.image_prompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(data.image_prompt)}?width=768&height=768&model=flux&nologo=true&seed=${seed}`;
 
         await new Promise((resolve, reject) => {
           const img = new Image();
@@ -401,9 +404,10 @@ Return ONLY valid JSON:
     function renderQuestion() {
       const q = state.questions[state.currentQIdx];
       document.getElementById("qCounter").innerText = `Question ${state.currentQIdx + 1} of ${state.questions.length}`;
-      document.getElementById("qBadge").innerText = q.isSaboteurQ ? "🕵️ Saboteur Vote" : "Group Vote";
-      document.getElementById("qBadge").className = q.isSaboteurQ ? "text-amber-400 font-bold" : "text-cyan-400";
+      document.getElementById("qBadge").innerText = q.isSaboteurQ ? "🕵️ Final Saboteur Vote" : "🗣️ Discuss & Point";
+      document.getElementById("qBadge").className = q.isSaboteurQ ? "text-amber-400 font-bold" : "text-cyan-400 font-semibold";
       document.getElementById("questionText").innerText = q.question_text;
+      document.getElementById("voteInstruction").classList.remove("hidden");
 
       document.getElementById("revealAnswerBox").classList.add("hidden");
       document.getElementById("revealBtn").classList.remove("hidden");
@@ -414,6 +418,7 @@ Return ONLY valid JSON:
       const q = state.questions[state.currentQIdx];
       state.saboteurWon = false;
 
+      document.getElementById("voteInstruction").classList.add("hidden");
       document.getElementById("revealLabel").innerText = q.isSaboteurQ ? "🕵️ The Secret Saboteur was" : "It was written by";
       document.getElementById("correctPlayerName").innerText = q.correct_player;
 

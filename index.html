@@ -451,4 +451,546 @@
       <div class="bg-surface border border-rule rounded-xl p-6 sm:p-8">
         <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-6 border-b border-rule">
           <div>
-            <p class="font-mono
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle mb-1">End of Round</p>
+            <h2 class="font-serif text-3xl sm:text-4xl text-ink">The ledger<span class="text-clay">.</span></h2>
+          </div>
+          <a id="downloadImgBtn" download="plottwist-ai.jpg" href="#" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] uppercase tracking-wider px-3.5 py-2 rounded-full border border-rule hover:border-ink/40 text-ink-muted hover:text-ink transition">
+            Open / save art ↗
+          </a>
+        </div>
+
+        <div class="grid sm:grid-cols-[0.75fr_1.25fr] gap-6 items-start mb-7">
+          <div class="bg-paper border border-rule rounded-lg p-2">
+            <img id="scoreArtThumb" src="" alt="Round artwork" class="w-full aspect-square object-cover rounded-sm" />
+          </div>
+          <div id="leaderboard" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-rule">
+          <button onclick="resetScores()" class="font-mono text-[11px] uppercase tracking-wider text-ink-subtle hover:text-clay-dark transition">
+            Reset scores
+          </button>
+          <button onclick="resetToLobby()" class="bg-ink hover:bg-ink-hover text-white text-sm font-medium px-6 py-3 rounded-md transition inline-flex items-center gap-2 active:scale-[0.99]">
+            <span>Play another round</span>
+            <span class="font-mono text-xs opacity-80">↘</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const ROLES = [
+      { title: "The Main Character", hint: "e.g., A dramatic pigeon wearing sunglasses" },
+      { title: "The Location", hint: "e.g., Inside a crowded local train" },
+      { title: "The Chaotic Action", hint: "e.g., Aggressively frying samosas" },
+      { title: "The Weird Object", hint: "e.g., Holding a glowing lightsaber" },
+      { title: "The Art Style / Vibe", hint: "e.g., Vintage hand-painted movie poster" },
+      { title: "The Plot Twist", hint: "e.g., Aliens watching from the background" }
+    ];
+
+    const THEMES = [
+      "A peaceful royal wedding",
+      "A quiet sunlit library",
+      "A luxury tropical beach picnic",
+      "A serious corporate boardroom meeting",
+      "A cozy mountain coffee shop",
+      "A formal red-carpet awards night"
+    ];
+
+    let state = {
+      players: [],
+      scores: {},
+      submissions: [],
+      currentPlayerIdx: 0,
+      timer: null,
+      questions: [],
+      currentQIdx: 0,
+      imageUrl: "",
+      saboteurMode: false,
+      saboteurIdx: -1,
+      roundTheme: "",
+      saboteurWon: false,
+      activeScreen: "lobby"
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[ch]);
+    }
+
+    function showNotice(message, type = "info") {
+      const box = document.getElementById("noticeBox");
+      const text = document.getElementById("noticeText");
+      text.textContent = message;
+      box.className = "mb-6 px-4 py-3 rounded-lg border text-sm flex items-start justify-between gap-3 fade-in ";
+      if (type === "error") {
+        box.className += "bg-clay-soft/70 border-clay/50 text-clay-dark";
+      } else {
+        box.className += "bg-sage border-sage-deep text-ink";
+      }
+    }
+
+    function hideNotice() {
+      document.getElementById("noticeBox").classList.add("hidden");
+    }
+
+    function updateReadinessStatus() {
+      const hasGemini = Boolean((localStorage.getItem("gemini_api_key") || "").trim());
+      const hasPoll = Boolean((localStorage.getItem("pollinations_api_key") || "").trim());
+      const model = localStorage.getItem("pollinations_model") || "flux";
+      const demo = localStorage.getItem("demo_mode") === "true";
+
+      const gemEl = document.getElementById("statusGemini");
+      gemEl.textContent = demo ? "Skipped" : (hasGemini ? "Ready" : "Not set");
+      gemEl.className = `font-mono text-[11px] ${(demo || hasGemini) ? "text-ink" : "text-clay-dark"}`;
+
+      const pollEl = document.getElementById("statusPoll");
+      pollEl.textContent = hasPoll ? "Ready" : "Not set";
+      pollEl.className = `font-mono text-[11px] ${hasPoll ? "text-ink" : "text-ink-subtle"}`;
+
+      document.getElementById("statusModel").textContent = model;
+      document.getElementById("statusMode").textContent = demo ? "Offline Demo" : "Live AI";
+    }
+
+    function updateProgressPills(step) {
+      const bar = document.getElementById("topProgress");
+      if (step === 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      [1, 2, 3].forEach(n => {
+        const dot = document.getElementById(`dot-${n}`);
+        if (n === step) {
+          dot.className = "w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-clay-soft text-clay-dark font-medium border border-clay/30 transition";
+        } else {
+          dot.className = "w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] bg-sage text-ink-muted transition";
+        }
+      });
+    }
+
+    window.onload = () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("gemini_api_key") || "";
+      document.getElementById("pollinationsKeyInput").value = localStorage.getItem("pollinations_api_key") || "";
+      document.getElementById("pollModelSelect").value = localStorage.getItem("pollinations_model") || "flux";
+      document.getElementById("demoModeToggle").checked = localStorage.getItem("demo_mode") === "true";
+
+      addPlayerField("Player 1");
+      addPlayerField("Player 2");
+      addPlayerField("Player 3");
+      updateReadinessStatus();
+    };
+
+    function scrollToDesk() {
+      document.getElementById("gameDesk").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function toggleSettings() {
+      document.getElementById("settingsBox").classList.toggle("hidden");
+    }
+
+    function saveSettings() {
+      localStorage.setItem("gemini_api_key", document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem("pollinations_api_key", document.getElementById("pollinationsKeyInput").value.trim());
+      localStorage.setItem("pollinations_model", document.getElementById("pollModelSelect").value);
+      localStorage.setItem("demo_mode", document.getElementById("demoModeToggle").checked);
+      updateReadinessStatus();
+      hideNotice();
+      document.getElementById("settingsBox").classList.add("hidden");
+      showNotice("Settings saved locally in this browser.");
+    }
+
+    function togglePromptDebug() {
+      document.getElementById("debugPromptText").classList.toggle("hidden");
+    }
+
+    function showScreen(id) {
+      state.activeScreen = id;
+      ["lobby", "handoff", "prompt", "loading", "reveal", "scores"].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add("hidden");
+      });
+      document.getElementById(`screen-${id}`).classList.remove("hidden");
+
+      const stepMap = { lobby: 0, handoff: 1, prompt: 1, loading: 2, reveal: 3, scores: 3 };
+      updateProgressPills(stepMap[id] ?? 0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function confirmReturnToLobby() {
+      if (state.activeScreen === "lobby") return;
+      clearInterval(state.timer);
+      hideNotice();
+      showScreen("lobby");
+    }
+
+    function refreshPlayerPlaceholders() {
+      const inputs = document.querySelectorAll(".player-name");
+      inputs.forEach((input, i) => {
+        input.placeholder = `Player ${i + 1}`;
+      });
+    }
+
+    function addPlayerField(defaultVal = "") {
+      const container = document.getElementById("playerInputs");
+      if (container.children.length >= 6) {
+        return showNotice("Maximum 6 players per round.", "error");
+      }
+      const idx = container.children.length + 1;
+
+      const row = document.createElement("div");
+      row.className = "flex gap-2 items-center";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `Player ${idx}`;
+      input.value = defaultVal || `Player ${idx}`;
+      input.maxLength = 24;
+      input.className = "player-name flex-1 bg-paper border border-rule rounded-md px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-ink-subtle/60 focus:outline-none focus:border-ink";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.setAttribute("aria-label", "Remove player");
+      delBtn.className = "bg-paper hover:bg-clay-soft border border-rule hover:border-clay/40 text-ink-subtle hover:text-clay-dark w-10 h-10 rounded-md font-mono text-xs transition flex items-center justify-center shrink-0";
+      delBtn.textContent = "✕";
+      delBtn.onclick = () => removeThisPlayer(row);
+
+      row.appendChild(input);
+      row.appendChild(delBtn);
+      container.appendChild(row);
+    }
+
+    function removeThisPlayer(row) {
+      const container = document.getElementById("playerInputs");
+      if (container.children.length <= 2) {
+        return showNotice("At least 2 players are required to start.", "error");
+      }
+      row.remove();
+      refreshPlayerPlaceholders();
+    }
+
+    function startGame() {
+      hideNotice();
+      const rawNames = [...document.querySelectorAll(".player-name")].map(i => i.value.trim()).filter(Boolean);
+      if (rawNames.length < 2) {
+        return showNotice("Enter at least 2 player names before starting.", "error");
+      }
+      const lowerSet = new Set(rawNames.map(n => n.toLowerCase()));
+      if (lowerSet.size !== rawNames.length) {
+        return showNotice("Give each player a unique name so scoring stays clear.", "error");
+      }
+
+      const saboteurMode = document.getElementById("saboteurToggle").checked;
+      if (saboteurMode && rawNames.length < 3) {
+        return showNotice("Secret Saboteur mode needs at least 3 players. Turn it off or add a seat.", "error");
+      }
+
+      const apiKey = (localStorage.getItem("gemini_api_key") || "").trim();
+      const demoMode = localStorage.getItem("demo_mode") === "true";
+      if (!apiKey && !demoMode) {
+        document.getElementById("settingsBox").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return showNotice("Paste your Gemini API key above or enable Offline demo mode to start.", "error");
+      }
+
+      document.getElementById("settingsBox").classList.add("hidden");
+      state.players = rawNames;
+      rawNames.forEach(p => { if (!(p in state.scores)) state.scores[p] = 0; });
+      state.submissions = [];
+      state.currentPlayerIdx = 0;
+      state.saboteurMode = saboteurMode;
+      state.saboteurIdx = saboteurMode ? Math.floor(Math.random() * rawNames.length) : -1;
+      state.roundTheme = saboteurMode ? THEMES[Math.floor(Math.random() * THEMES.length)] : "";
+      showHandoff();
+    }
+
+    function showHandoff() {
+      document.getElementById("handoffName").textContent = state.players[state.currentPlayerIdx];
+      showScreen("handoff");
+    }
+
+    function showPromptScreen() {
+      const player = state.players[state.currentPlayerIdx];
+      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
+      const role = ROLES[state.currentPlayerIdx % ROLES.length];
+
+      document.getElementById("promptPlayerName").textContent = player;
+      const banner = document.getElementById("themeBanner");
+
+      if (state.saboteurMode) {
+        banner.classList.remove("hidden");
+        if (isSaboteur) {
+          banner.className = "rounded-lg p-4 mb-5 text-xs leading-relaxed border bg-clay-soft/60 border-clay/40 text-clay-dark";
+          banner.innerHTML = `<p class="font-mono text-[10px] uppercase tracking-[0.14em] font-medium mb-1">Hidden Role · Secret Saboteur</p>Everyone else received the theme <strong>“${escapeHtml(state.roundTheme)}”</strong>. Slip in a bold, unexpected twist without making yourself too obvious.`;
+          document.getElementById("roleTitle").textContent = "Your Sabotage Twist";
+          document.getElementById("roleHint").textContent = "e.g., A giant dinosaur gliding overhead";
+        } else {
+          banner.className = "rounded-lg p-4 mb-5 text-xs leading-relaxed border bg-sage border-sage-deep text-ink";
+          banner.innerHTML = `<p class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle mb-1">Shared Round Theme</p><strong class="font-serif text-base font-medium text-ink">${escapeHtml(state.roundTheme)}</strong><br/>Keep your clue fitting this setting.`;
+          document.getElementById("roleTitle").textContent = role.title;
+          document.getElementById("roleHint").textContent = role.hint;
+        }
+      } else {
+        banner.classList.add("hidden");
+        document.getElementById("roleTitle").textContent = role.title;
+        document.getElementById("roleHint").textContent = role.hint;
+      }
+
+      document.getElementById("promptText").value = "";
+      showScreen("prompt");
+
+      let timeLeft = 30;
+      const badge = document.getElementById("timerBadge");
+      badge.textContent = `${timeLeft}s`;
+      badge.className = "font-mono text-sm font-medium bg-sage text-ink px-3.5 py-1.5 rounded-full border border-sage-deep tabular-nums";
+
+      clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        timeLeft--;
+        badge.textContent = `${timeLeft}s`;
+        if (timeLeft <= 8) {
+          badge.className = "font-mono text-sm font-medium bg-clay-soft text-clay-dark px-3.5 py-1.5 rounded-full border border-clay/40 tabular-nums";
+        }
+        if (timeLeft <= 0) submitPrompt();
+      }, 1000);
+    }
+
+    function submitPrompt() {
+      clearInterval(state.timer);
+      const text = document.getElementById("promptText").value.trim() || "something completely unexpected";
+      const isSaboteur = state.saboteurMode && state.currentPlayerIdx === state.saboteurIdx;
+      const role = isSaboteur ? "Secret Sabotage" : ROLES[state.currentPlayerIdx % ROLES.length].title;
+
+      state.submissions.push({ player: state.players[state.currentPlayerIdx], role, text, isSaboteur });
+
+      state.currentPlayerIdx++;
+      if (state.currentPlayerIdx < state.players.length) {
+        showHandoff();
+      } else {
+        generateGameRound();
+      }
+    }
+
+    async function generateGameRound() {
+      showScreen("loading");
+      const demoMode = localStorage.getItem("demo_mode") === "true";
+      const apiKey = (localStorage.getItem("gemini_api_key") || "").trim();
+      const pollKey = (localStorage.getItem("pollinations_api_key") || "").trim();
+      const pollModel = localStorage.getItem("pollinations_model") || "flux";
+      const numQuestions = state.saboteurMode
+        ? Math.min(2, state.players.length - 1)
+        : Math.min(3, state.players.length);
+
+      try {
+        let data;
+        if (demoMode) {
+          document.getElementById("loadingStatus").textContent = "Running offline demo mode…";
+          const combined = state.submissions.map(s => s.text).join(", ");
+          const themeSuffix = state.saboteurMode ? `, set during ${state.roundTheme}` : "";
+          const normalSubs = state.submissions.filter(s => !s.isSaboteur);
+          data = {
+            image_prompt: `${combined}${themeSuffix}, bold colorful stylized 3D illustration, every subject large and clearly visible in the foreground`,
+            questions: normalSubs.slice(0, numQuestions).map(s => ({
+              question_text: `Who contributed “${s.text}” (${s.role}) to this scene?`,
+              correct_player: s.player,
+              isSaboteurQ: false
+            }))
+          };
+        } else {
+          document.getElementById("loadingStatus").textContent = "Merging clues with Gemini…";
+          const themeNote = state.saboteurMode ? `Background setting: "${state.roundTheme}".` : "";
+          const systemPrompt = `You are a party game master. Combine ALL player inputs into ONE punchy, direct image generation prompt (25-45 words, no text inside image).
+CRITICAL RULES:
+- START the prompt immediately with the players' exact subjects/objects in the foreground (e.g., "Batman and Superman competing in a MasterChef kitchen..."). Keep the background theme strictly secondary so every player's input (especially the Secret Sabotage) is LARGE and unmistakable.
+- ${themeNote}
+- End with: ", vibrant 3D cartoon illustration style, crisp lighting".
+- Generate ${numQuestions} trivia questions asking which player added a specific visual detail (do NOT ask about the Secret Sabotage input if one exists).
+Inputs: ${JSON.stringify(state.submissions)}
+Return ONLY valid JSON:
+{"image_prompt": "...", "questions": [{"question_text": "Who added the ...?", "correct_player": "ExactPlayerName"}]}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: systemPrompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          const json = await res.json();
+          if (json.error) throw new Error(json.error.message);
+
+          const rawText = (json.candidates?.[0]?.content?.parts?.[0]?.text || "")
+            .replace(/```json|```/gi, "")
+            .trim();
+          data = JSON.parse(rawText);
+          if (!data.image_prompt || !Array.isArray(data.questions)) {
+            throw new Error("Gemini returned an unexpected format. Please try again.");
+          }
+        }
+
+        if (state.saboteurMode) {
+          const saboteurSub = state.submissions.find(s => s.isSaboteur);
+          data.questions.push({
+            question_text: `Final vote: Who was the Secret Saboteur who disrupted “${state.roundTheme}”?`,
+            correct_player: saboteurSub.player,
+            isSaboteurQ: true
+          });
+        }
+
+        document.getElementById("loadingStatus").textContent = pollKey
+          ? `Painting with ${pollModel} on Pollinations…`
+          : `Painting with ${pollModel} (no key set)…`;
+
+        const seed = Math.floor(Math.random() * 100000);
+        const encodedPrompt = encodeURIComponent(data.image_prompt);
+        const imgUrl = pollKey
+          ? `https://gen.pollinations.ai/image/${encodedPrompt}?model=${encodeURIComponent(pollModel)}&width=768&height=768&seed=${seed}&key=${encodeURIComponent(pollKey)}`
+          : `https://image.pollinations.ai/prompt/${encodedPrompt}?width=768&height=768&model=${encodeURIComponent(pollModel)}&nologo=true&seed=${seed}`;
+
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = () => reject(
+            new Error("Image failed to load. Check your Pollinations sk_ key, Quest balance, or switch the model to zimage in API Keys.")
+          );
+          img.src = imgUrl;
+        });
+
+        state.imageUrl = imgUrl;
+        state.questions = data.questions;
+        state.currentQIdx = 0;
+
+        document.getElementById("generatedImage").src = imgUrl;
+        document.getElementById("scoreArtThumb").src = imgUrl;
+        document.getElementById("downloadImgBtn").href = imgUrl;
+        document.getElementById("debugPromptText").textContent = data.image_prompt;
+        document.getElementById("debugPromptText").classList.add("hidden");
+        renderQuestion();
+        showScreen("reveal");
+      } catch (err) {
+        showScreen("lobby");
+        showNotice(err.message || "Something went wrong while generating the round.", "error");
+      }
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentQIdx];
+      const num = String(state.currentQIdx + 1).padStart(2, "0");
+      const total = String(state.questions.length).padStart(2, "0");
+
+      document.getElementById("qCounter").textContent = `Question ${num} / ${total}`;
+      const badge = document.getElementById("qBadge");
+      badge.textContent = q.isSaboteurQ ? "Final Saboteur Vote" : "Discuss & Point";
+      badge.className = q.isSaboteurQ
+        ? "font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-clay-soft text-clay-dark font-medium"
+        : "font-mono text-[10px] uppercase tracking-[0.12em] px-2.5 py-1 rounded-full bg-sage text-ink";
+
+      document.getElementById("questionText").textContent = q.question_text;
+      document.getElementById("voteInstruction").classList.remove("hidden");
+      document.getElementById("revealAnswerBox").classList.add("hidden");
+      document.getElementById("revealBtn").classList.remove("hidden");
+      document.getElementById("nextQBtn").classList.add("hidden");
+    }
+
+    function revealAnswer() {
+      const q = state.questions[state.currentQIdx];
+      state.saboteurWon = false;
+
+      document.getElementById("voteInstruction").classList.add("hidden");
+      document.getElementById("revealLabel").textContent = q.isSaboteurQ ? "The Secret Saboteur was" : "Written by";
+      document.getElementById("correctPlayerName").textContent = q.correct_player;
+
+      const sabWinBtn = document.getElementById("saboteurWinBtn");
+      sabWinBtn.classList.toggle("hidden", !q.isSaboteurQ);
+      sabWinBtn.className = `${q.isSaboteurQ ? "" : "hidden "}mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-clay/50 bg-clay-soft/60 text-clay-dark hover:bg-clay-soft transition`;
+
+      const box = document.getElementById("scorerButtons");
+      box.innerHTML = "";
+      state.players.forEach(p => {
+        if (p === q.correct_player) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = p;
+        btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium border border-rule bg-surface text-ink-muted hover:border-ink/40 transition";
+        let active = false;
+        btn.onclick = () => {
+          active = !active;
+          state.scores[p] = (state.scores[p] || 0) + (active ? 100 : -100);
+          btn.className = active
+            ? "px-3.5 py-1.5 rounded-full text-xs font-medium border border-ink bg-ink text-white transition"
+            : "px-3.5 py-1.5 rounded-full text-xs font-medium border border-rule bg-surface text-ink-muted hover:border-ink/40 transition";
+        };
+        box.appendChild(btn);
+      });
+
+      document.getElementById("revealAnswerBox").classList.remove("hidden");
+      document.getElementById("revealBtn").classList.add("hidden");
+      const nextBtn = document.getElementById("nextQBtn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.innerHTML = state.currentQIdx < state.questions.length - 1
+        ? `<span>Next question</span><span>→</span>`
+        : `<span>View the ledger</span><span class="font-mono text-xs opacity-80">↘</span>`;
+    }
+
+    function toggleSaboteurWin() {
+      const q = state.questions[state.currentQIdx];
+      const btn = document.getElementById("saboteurWinBtn");
+      state.saboteurWon = !state.saboteurWon;
+      state.scores[q.correct_player] = (state.scores[q.correct_player] || 0) + (state.saboteurWon ? 200 : -200);
+      btn.className = state.saboteurWon
+        ? "mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-ink bg-ink text-white transition"
+        : "mt-4 w-full py-2.5 px-3 rounded-md text-xs font-medium border border-clay/50 bg-clay-soft/60 text-clay-dark hover:bg-clay-soft transition";
+    }
+
+    function nextQuestion() {
+      state.currentQIdx++;
+      if (state.currentQIdx < state.questions.length) {
+        renderQuestion();
+      } else {
+        showScores();
+      }
+    }
+
+    function renderLeaderboard() {
+      const sorted = state.players
+        .map(name => [name, state.scores[name] || 0])
+        .sort((a, b) => b[1] - a[1]);
+
+      document.getElementById("leaderboard").innerHTML = sorted.map(([name, pts], i) => `
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 rounded-lg border ${i === 0 ? "bg-sage border-sage-deep" : "bg-paper border-rule"}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] shrink-0 ${i === 0 ? "bg-clay-soft text-clay-dark font-medium" : "bg-surface border border-rule text-ink-subtle"}">
+              ${String(i + 1).padStart(2, "0")}
+            </span>
+            <span class="font-serif text-lg text-ink truncate">${escapeHtml(name)}</span>
+          </div>
+          <span class="font-mono text-sm text-ink tabular-nums shrink-0">${pts} pts</span>
+        </div>
+      `).join("");
+    }
+
+    function showScores() {
+      renderLeaderboard();
+      showScreen("scores");
+    }
+
+    function resetScores() {
+      Object.keys(state.scores).forEach(k => { state.scores[k] = 0; });
+      renderLeaderboard();
+      showNotice("All player scores reset to 0.");
+    }
+
+    function resetToLobby() {
+      hideNotice();
+      showScreen("lobby");
+    }
+  </script>
+</body>
+</html>
